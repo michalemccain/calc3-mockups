@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Decomposition of Regions — 16.2 Double Integrals over General Regions</title>
+<link rel="stylesheet" href="assets/site.css" />
+<script src="assets/prefs.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="assets/search-index.js"></script>
+<script defer src="assets/site.js"></script>
+</head>
+<body data-page="decomposition.html"><a class="skip" href="#main">Skip to content</a><header class="topnav" role="banner">
+<button aria-controls="toc" aria-expanded="false" aria-label="Open section menu" class="icon-btn toc-btn" id="tocToggle" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+<a aria-label="16.2 Double Integrals over General Regions — section overview" class="brand" href="index.html"><span class="num">16.2</span><span class="ttl">Double Integrals over General Regions</span></a>
+<span aria-hidden="true" class="crumb" id="crumb">Decomposition of Regions</span>
+<div class="nav-spacer"></div>
+<button aria-controls="jump" aria-haspopup="dialog" aria-label="Jump to a topic (press / or Ctrl K)" class="bar-btn search-btn" id="searchBtn" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg><span class="lbl">Jump to…</span><kbd class="k">/</kbd></button>
+<span aria-hidden="true" class="bar-sep"></span>
+<nav aria-label="Section navigation" class="sec-nav">
+<a aria-label="Previous: Regions Between Two Surfaces" class="bar-btn" href="two-surfaces.html" id="prevLink"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg><span class="lbl">Previous</span></a>
+<div class="contents-wrap" id="contentsWrap">
+<button aria-controls="contentsMenu" aria-expanded="false" aria-haspopup="true" class="bar-btn" id="contentsBtn" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"></path><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"></path></svg><span class="lbl">Contents</span></button>
+<div aria-label="Chapter 16 contents" class="contents-menu" id="contentsMenu">
+<div class="label">Chapter 16 · Multiple Integration</div>
+<a data-dummy="prev" href="#"><span class="n">16.1</span>Double Integrals over Rectangular Regions</a>
+<a aria-current="page" href="index.html"><span class="n">16.2</span>Double Integrals over General Regions</a>
+<a data-dummy="next" href="#"><span class="n">16.3</span>Double Integrals in Polar Coordinates</a>
+</div>
+</div>
+<a aria-label="Next: Finding Area by Double Integrals" class="bar-btn" href="area.html" id="nextLink"><span class="lbl">Next</span><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg></a>
+</nav>
+<span aria-hidden="true" class="bar-sep"></span>
+<div aria-label="Text size" class="seg" role="group">
+<button aria-label="Smaller text" class="icon-btn" id="fsDown" title="Smaller text" type="button">A−</button>
+<button aria-label="Larger text" class="icon-btn" id="fsUp" title="Larger text" type="button">A+</button>
+</div>
+<button aria-label="Dark mode" aria-pressed="false" class="icon-btn" id="themeBtn" title="Dark mode" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></button>
+<div aria-label="Reading progress" aria-valuemax="100" aria-valuemin="0" aria-valuenow="0" class="progress" id="progressWrap" role="progressbar"><i id="progressBar"></i></div>
+</header><div class="backdrop" id="backdrop"></div>
+<button aria-controls="drawer" aria-expanded="false" class="drawer-tab" id="drawerTab" type="button">Glossary</button><aside aria-label="Glossary and formula sheet" class="drawer" hidden="" id="drawer">
+<header>
+<h2>Glossary &amp; formulas</h2>
+<button aria-label="Close glossary" class="close" id="drawerClose" type="button">×</button>
+</header>
+<div class="scroll">
+<p style="margin:0 0 0.6rem;font-family:var(--sans);font-size:0.85rem;color:var(--muted)">Click a term to jump to its first use in the section.</p>
+<h3>Key terms</h3>
+<button class="glos" data-href="general-regions.html#term-riemann" type="button"><strong>Riemann sum</strong><span>A sum \(\sum f(x_k^*,y_k^*)\Delta A_k\) over rectangles that lie inside \(R\).</span></button>
+<button class="glos" type="button"><strong>Double integral over a general region</strong><span>The limit of those Riemann sums as the longest diagonal \(\Delta\to 0\).</span></button>
+<button class="glos" type="button"><strong>Iterated integral</strong><span>A double integral written as two single integrals, one inside the other.</span></button>
+<button class="glos" data-href="iterated-integrals.html#term-type-i" type="button"><strong>Type I region</strong><span>\(a\le x\le b\) and \(g(x)\le y\le h(x)\). Vertical slices stay inside \(R\).</span></button>
+<button class="glos" data-href="change-of-perspective.html#term-type-ii" type="button"><strong>Type II region</strong><span>\(c\le y\le d\) and \(g(y)\le x\le h(y)\). Horizontal slices stay inside \(R\).</span></button>
+<button class="glos" data-href="change-of-perspective.html#term-fubini" type="button"><strong>Fubini’s theorem (nonrectangular)</strong><span>If \(f\) is continuous on \(R\), the double integral equals the matching type I or type II iterated integral.</span></button>
+<button class="glos" data-href="decomposition.html#term-decomposition" type="button"><strong>Decomposition</strong><span>If \(R=R_1\cup R_2\) overlap only on a curve, the integral over \(R\) is the sum of the integrals over the pieces.</span></button>
+<h3>Type I</h3>
+<button class="glos" data-href="iterated-integrals.html#term-type-i" type="button"><strong>Iterated formula</strong><span>\[\iint_R f(x,y)\,dA=\int_a^b\int_{g(x)}^{h(x)} f(x,y)\,dy\,dx\]</span></button>
+<h3>Type II</h3>
+<button class="glos" data-href="change-of-perspective.html#term-type-ii" type="button"><strong>Iterated formula</strong><span>\[\iint_R f(x,y)\,dA=\int_c^d\int_{g(y)}^{h(y)} f(x,y)\,dx\,dy\]</span></button>
+<h3>Area</h3>
+<button class="glos" data-href="area.html#term-area" type="button"><strong>Area of \(R\)</strong><span>\[A=\iint_R 1\,dA=\int_a^b\bigl(h(x)-g(x)\bigr)\,dx\]</span></button>
+<h3>Decomposition</h3>
+<button class="glos" data-href="decomposition.html#term-decomposition" type="button"><strong>Additivity</strong><span>\[\iint_R f\,dA=\iint_{R_1} f\,dA+\iint_{R_2} f\,dA\]</span></button>
+<h3>Volume between surfaces</h3>
+<button class="glos" data-href="two-surfaces.html#term-two-surfaces" type="button"><strong>\(f\ge g\) over \(R\)</strong><span>\[V=\iint_R\bigl(f(x,y)-g(x,y)\bigr)\,dA\]</span></button>
+</div>
+</aside><div class="tooltip" id="tooltip" role="tooltip"></div><div class="toast" id="toast" role="status"></div><div aria-label="Jump to a topic" aria-modal="true" class="jump" hidden="" id="jump" role="dialog">
+<div class="jump-panel">
+<div class="jump-row"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg><input aria-autocomplete="list" aria-controls="jumpList" aria-expanded="true" autocomplete="off" id="jumpInput" placeholder="Jump to a section, example, figure, or term" role="combobox" spellcheck="false" type="text"/><kbd class="k">Esc</kbd></div>
+<ul aria-label="Matches" class="jump-list" id="jumpList" role="listbox"></ul>
+</div>
+</div><div class="layout"><nav aria-label="Section 16.2 menu" class="toc" id="toc">
+<div class="toc-head"><span class="toc-kicker">Section 16.2</span><button aria-label="Close section menu" class="icon-btn toc-close" id="tocClose" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+<p class="toc-title">Double Integrals over General Regions</p>
+<button aria-controls="jump" aria-haspopup="dialog" class="toc-search" id="tocSearch" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg><span>Jump to…</span><kbd class="k">/</kbd></button>
+<ol class="toc-list"><li><a class="toc-page" href="index.html">Overview</a></li><li><a class="toc-page" href="general-regions.html"><span class="n">1</span>General Regions of Integration</a></li><li><a class="toc-page" href="iterated-integrals.html"><span class="n">2</span>Iterated Integrals</a></li><li><a class="toc-page" href="change-of-perspective.html"><span class="n">3</span>Change of Perspective</a></li><li><a class="toc-page" href="choosing-order.html"><span class="n">4</span>Choosing and Changing the Order of Integration</a></li><li><a class="toc-page" href="two-surfaces.html"><span class="n">5</span>Regions Between Two Surfaces</a></li><li class="current"><a aria-current="page" class="toc-page" href="decomposition.html"><span class="n">6</span>Decomposition of Regions</a><ol aria-label="On this page" class="toc-sub"><li><a href="#figure-16">Figure 16 — A region that is neither type…</a></li></ol></li><li><a class="toc-page" href="area.html"><span class="n">7</span>Finding Area by Double Integrals</a></li></ol>
+<div class="toc-foot">
+<div class="toc-pager">
+<a data-dummy="prev" href="#"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg><span>16.1 Rectangular Regions</span></a>
+<a data-dummy="next" href="#"><span>16.3 Polar Coordinates</span><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg></a>
+</div>
+<div class="toc-settings">
+<span>Text size</span>
+<span aria-label="Text size" class="seg" role="group"><button aria-label="Smaller text" class="icon-btn" data-proxy="fsDown" type="button">A−</button><button aria-label="Larger text" class="icon-btn" data-proxy="fsUp" type="button">A+</button></span>
+</div>
+</div>
+</nav><main class="main" id="main"><div class="measure" id="page-top"><p class="page-kicker"><a href="index.html">16.2 Double Integrals over General Regions</a><span class="of">Part 6 of 7</span></p><h1 class="page-title" id="decomposition">Decomposition of Regions</h1>
+<p>Not every useful region is of type I or type II. A region may have a boundary that a vertical or horizontal line meets more than twice, or it may be assembled from simpler pieces that are easier to describe separately. If \(R\) is the union of two nonoverlapping subregions \(R_{1}\) and \(R_{2}\) (overlapping at most along a shared curve of area zero), additivity of the integral gives</p>
+<p class="eq" id="term-decomposition">\[\iint_{R} f(x,y)\,dA = \iint_{R_{1}} f(x,y)\,dA + \iint_{R_{2}} f(x,y)\,dA.\]</p>
+<p>Each piece can then be written as a type I or type II iterated integral (<a href="#figure-16">Figure 16</a>). The same idea extends to any finite number of pieces.</p>
+<figure class="fig" id="figure-16">
+<img alt="A region D that is neither type I nor type II as a single piece, with labeled points." src="figures/fig16_decomposition.jpg" style="max-width:min(100%,480px)"/>
+<figcaption class="cap"><strong>Figure 16.</strong> A region that is neither type I nor type II as a single piece. Splitting it along a convenient line produces subregions that can be described in the usual way. <span class="credit">From OpenStax Calculus Volume 3, Figure 5.19, CC BY-NC-SA 4.0. The region is labeled \(D\).</span></figcaption>
+</figure>
+<div class="attr" id="attribution">
+<h2>Attribution and license</h2>
+<p>The explanatory text, worked examples, and original figures on this page were written for this draft. They are not a quotation or reproduction of the Pearson textbook.</p>
+<p>Figures 3, 7, and 16, and any wording reused from the corresponding discussion, are from <em>Calculus Volume 3</em> by Gilbert Strang (Massachusetts Institute of Technology) and Edwin “Jed” Herman (University of Wisconsin-Stevens Point), published by OpenStax, Rice University. Original section: <a href="https://openstax.org/books/calculus-volume-3/pages/5-2-double-integrals-over-general-regions">https://openstax.org/books/calculus-volume-3/pages/5-2-double-integrals-over-general-regions</a>. Textbook content produced by OpenStax is licensed under a <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)</a>. Access for free at <a href="https://openstax.org">openstax.org</a>.</p>
+<p>The section and subsection headings, the order of topics, and the kinds of examples follow, as a structural reference only, Briggs, Cochran, Gillett, and Schulz, <em>Calculus: Early Transcendentals</em>, 3rd ed., §16.2 Double Integrals over General Regions (Pearson, 2019). That book is copyrighted; its prose, worked numbers, and figures are not reproduced here. The section exercises were omitted.</p>
+</div><nav aria-label="Previous and next" class="pager"><a class="prev" href="two-surfaces.html" rel="prev"><small>Previous</small><span>Regions Between Two Surfaces</span></a><a class="next" href="area.html" rel="next"><small>Next</small><span>Finding Area by Double Integrals</span></a></nav></div></main></div></body>
+</html>

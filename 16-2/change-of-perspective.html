@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Change of Perspective — 16.2 Double Integrals over General Regions</title>
+<link rel="stylesheet" href="assets/site.css" />
+<script src="assets/prefs.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="assets/search-index.js"></script>
+<script defer src="assets/site.js"></script>
+</head>
+<body data-page="change-of-perspective.html"><a class="skip" href="#main">Skip to content</a><header class="topnav" role="banner">
+<button aria-controls="toc" aria-expanded="false" aria-label="Open section menu" class="icon-btn toc-btn" id="tocToggle" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+<a aria-label="16.2 Double Integrals over General Regions — section overview" class="brand" href="index.html"><span class="num">16.2</span><span class="ttl">Double Integrals over General Regions</span></a>
+<span aria-hidden="true" class="crumb" id="crumb">Change of Perspective</span>
+<div class="nav-spacer"></div>
+<button aria-controls="jump" aria-haspopup="dialog" aria-label="Jump to a topic (press / or Ctrl K)" class="bar-btn search-btn" id="searchBtn" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg><span class="lbl">Jump to…</span><kbd class="k">/</kbd></button>
+<span aria-hidden="true" class="bar-sep"></span>
+<nav aria-label="Section navigation" class="sec-nav">
+<a aria-label="Previous: Iterated Integrals" class="bar-btn" href="iterated-integrals.html" id="prevLink"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg><span class="lbl">Previous</span></a>
+<div class="contents-wrap" id="contentsWrap">
+<button aria-controls="contentsMenu" aria-expanded="false" aria-haspopup="true" class="bar-btn" id="contentsBtn" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"></path><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"></path></svg><span class="lbl">Contents</span></button>
+<div aria-label="Chapter 16 contents" class="contents-menu" id="contentsMenu">
+<div class="label">Chapter 16 · Multiple Integration</div>
+<a data-dummy="prev" href="#"><span class="n">16.1</span>Double Integrals over Rectangular Regions</a>
+<a aria-current="page" href="index.html"><span class="n">16.2</span>Double Integrals over General Regions</a>
+<a data-dummy="next" href="#"><span class="n">16.3</span>Double Integrals in Polar Coordinates</a>
+</div>
+</div>
+<a aria-label="Next: Choosing and Changing the Order of Integration" class="bar-btn" href="choosing-order.html" id="nextLink"><span class="lbl">Next</span><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg></a>
+</nav>
+<span aria-hidden="true" class="bar-sep"></span>
+<div aria-label="Text size" class="seg" role="group">
+<button aria-label="Smaller text" class="icon-btn" id="fsDown" title="Smaller text" type="button">A−</button>
+<button aria-label="Larger text" class="icon-btn" id="fsUp" title="Larger text" type="button">A+</button>
+</div>
+<button aria-label="Dark mode" aria-pressed="false" class="icon-btn" id="themeBtn" title="Dark mode" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></button>
+<div aria-label="Reading progress" aria-valuemax="100" aria-valuemin="0" aria-valuenow="0" class="progress" id="progressWrap" role="progressbar"><i id="progressBar"></i></div>
+</header><div class="backdrop" id="backdrop"></div>
+<button aria-controls="drawer" aria-expanded="false" class="drawer-tab" id="drawerTab" type="button">Glossary</button><aside aria-label="Glossary and formula sheet" class="drawer" hidden="" id="drawer">
+<header>
+<h2>Glossary &amp; formulas</h2>
+<button aria-label="Close glossary" class="close" id="drawerClose" type="button">×</button>
+</header>
+<div class="scroll">
+<p style="margin:0 0 0.6rem;font-family:var(--sans);font-size:0.85rem;color:var(--muted)">Click a term to jump to its first use in the section.</p>
+<h3>Key terms</h3>
+<button class="glos" data-href="general-regions.html#term-riemann" type="button"><strong>Riemann sum</strong><span>A sum \(\sum f(x_k^*,y_k^*)\Delta A_k\) over rectangles that lie inside \(R\).</span></button>
+<button class="glos" type="button"><strong>Double integral over a general region</strong><span>The limit of those Riemann sums as the longest diagonal \(\Delta\to 0\).</span></button>
+<button class="glos" type="button"><strong>Iterated integral</strong><span>A double integral written as two single integrals, one inside the other.</span></button>
+<button class="glos" data-href="iterated-integrals.html#term-type-i" type="button"><strong>Type I region</strong><span>\(a\le x\le b\) and \(g(x)\le y\le h(x)\). Vertical slices stay inside \(R\).</span></button>
+<button class="glos" data-href="change-of-perspective.html#term-type-ii" type="button"><strong>Type II region</strong><span>\(c\le y\le d\) and \(g(y)\le x\le h(y)\). Horizontal slices stay inside \(R\).</span></button>
+<button class="glos" data-href="change-of-perspective.html#term-fubini" type="button"><strong>Fubini’s theorem (nonrectangular)</strong><span>If \(f\) is continuous on \(R\), the double integral equals the matching type I or type II iterated integral.</span></button>
+<button class="glos" data-href="decomposition.html#term-decomposition" type="button"><strong>Decomposition</strong><span>If \(R=R_1\cup R_2\) overlap only on a curve, the integral over \(R\) is the sum of the integrals over the pieces.</span></button>
+<h3>Type I</h3>
+<button class="glos" data-href="iterated-integrals.html#term-type-i" type="button"><strong>Iterated formula</strong><span>\[\iint_R f(x,y)\,dA=\int_a^b\int_{g(x)}^{h(x)} f(x,y)\,dy\,dx\]</span></button>
+<h3>Type II</h3>
+<button class="glos" data-href="change-of-perspective.html#term-type-ii" type="button"><strong>Iterated formula</strong><span>\[\iint_R f(x,y)\,dA=\int_c^d\int_{g(y)}^{h(y)} f(x,y)\,dx\,dy\]</span></button>
+<h3>Area</h3>
+<button class="glos" data-href="area.html#term-area" type="button"><strong>Area of \(R\)</strong><span>\[A=\iint_R 1\,dA=\int_a^b\bigl(h(x)-g(x)\bigr)\,dx\]</span></button>
+<h3>Decomposition</h3>
+<button class="glos" data-href="decomposition.html#term-decomposition" type="button"><strong>Additivity</strong><span>\[\iint_R f\,dA=\iint_{R_1} f\,dA+\iint_{R_2} f\,dA\]</span></button>
+<h3>Volume between surfaces</h3>
+<button class="glos" data-href="two-surfaces.html#term-two-surfaces" type="button"><strong>\(f\ge g\) over \(R\)</strong><span>\[V=\iint_R\bigl(f(x,y)-g(x,y)\bigr)\,dA\]</span></button>
+</div>
+</aside><div class="tooltip" id="tooltip" role="tooltip"></div><div class="toast" id="toast" role="status"></div><div aria-label="Jump to a topic" aria-modal="true" class="jump" hidden="" id="jump" role="dialog">
+<div class="jump-panel">
+<div class="jump-row"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg><input aria-autocomplete="list" aria-controls="jumpList" aria-expanded="true" autocomplete="off" id="jumpInput" placeholder="Jump to a section, example, figure, or term" role="combobox" spellcheck="false" type="text"/><kbd class="k">Esc</kbd></div>
+<ul aria-label="Matches" class="jump-list" id="jumpList" role="listbox"></ul>
+</div>
+</div><div class="layout"><nav aria-label="Section 16.2 menu" class="toc" id="toc">
+<div class="toc-head"><span class="toc-kicker">Section 16.2</span><button aria-label="Close section menu" class="icon-btn toc-close" id="tocClose" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+<p class="toc-title">Double Integrals over General Regions</p>
+<button aria-controls="jump" aria-haspopup="dialog" class="toc-search" id="tocSearch" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg><span>Jump to…</span><kbd class="k">/</kbd></button>
+<ol class="toc-list"><li><a class="toc-page" href="index.html">Overview</a></li><li><a class="toc-page" href="general-regions.html"><span class="n">1</span>General Regions of Integration</a></li><li><a class="toc-page" href="iterated-integrals.html"><span class="n">2</span>Iterated Integrals</a></li><li class="current"><a aria-current="page" class="toc-page" href="change-of-perspective.html"><span class="n">3</span>Change of Perspective</a><ol aria-label="On this page" class="toc-sub"><li><a href="#term-fubini">Theorem 16.2: Double Integrals over Nonrectangular Regions</a></li><li><a href="#example-2">Example 2 — Integrating first with respect to x</a></li><li><a href="#quick-check-2">Quick Check 2</a></li></ol></li><li><a class="toc-page" href="choosing-order.html"><span class="n">4</span>Choosing and Changing the Order of Integration</a></li><li><a class="toc-page" href="two-surfaces.html"><span class="n">5</span>Regions Between Two Surfaces</a></li><li><a class="toc-page" href="decomposition.html"><span class="n">6</span>Decomposition of Regions</a></li><li><a class="toc-page" href="area.html"><span class="n">7</span>Finding Area by Double Integrals</a></li></ol>
+<div class="toc-foot">
+<div class="toc-pager">
+<a data-dummy="prev" href="#"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg><span>16.1 Rectangular Regions</span></a>
+<a data-dummy="next" href="#"><span>16.3 Polar Coordinates</span><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg></a>
+</div>
+<div class="toc-settings">
+<span>Text size</span>
+<span aria-label="Text size" class="seg" role="group"><button aria-label="Smaller text" class="icon-btn" data-proxy="fsDown" type="button">A−</button><button aria-label="Larger text" class="icon-btn" data-proxy="fsUp" type="button">A+</button></span>
+</div>
+</div>
+</nav><main class="main" id="main"><div class="measure" id="page-top"><p class="page-kicker"><a href="index.html">16.2 Double Integrals over General Regions</a><span class="of">Part 3 of 7</span></p><h1 class="page-title" id="change-of-perspective">Change of Perspective</h1>
+<p>The same idea applies with the roles of \(x\) and \(y\) reversed. A region is of <button class="term" data-tip="A region described by \(c\le y\le d\) and \(g(y)\le x\le h(y)\). Horizontal lines meet the boundary at most twice." data-tip-title="Type II region" id="term-type-ii" type="button">type II</button> if it can be described by</p>
+<p class="eq">\[c \le y \le d, \qquad g(y)\le x\le h(y).\]</p>
+<p>Horizontal lines meet the boundary at most twice, and the slices are parallel to the \(xz\)-plane (<a href="#figure-7">Figure 7</a>). Integrating first with respect to \(x\) and then with respect to \(y\) gives</p>
+<p class="eq">\[\iint_{R} f(x,y)\,dA = \int_{c}^{d}\int_{g(y)}^{h(y)} f(x,y)\,dx\,dy.\]</p>
+<figure class="fig" id="figure-7">
+<img alt="Two type II regions, each labeled D, lying between a left curve x equals h1 of y and a right curve x equals h2 of y." src="figures/fig07_typeII.jpg" style="max-width:min(100%,640px)"/>
+<figcaption class="cap"><strong>Figure 7.</strong> Type II regions are described by a left-hand curve and a right-hand curve, with \(y\) running from \(c\) to \(d\). Horizontal slices stay inside the region. <span class="credit">From OpenStax Calculus Volume 3, Figure 5.14, CC BY-NC-SA 4.0. The region is labeled \(D\) and the bounding curves are written \(h_1\) and \(h_2\); those play the same role as \(R\), \(g\), and \(h\) in the discussion here.</span></figcaption>
+</figure>
+<div class="box thm" id="term-fubini">
+<p class="kicker">Theorem 16.2</p>
+<h3>Double Integrals over Nonrectangular Regions</h3>
+<p>Let \(f\) be continuous on a bounded region \(R\) in the \(xy\)-plane. (This is the <button class="term" data-tip="If \(f\) is continuous on \(R\), the double integral equals a type I or type II iterated integral, according to how \(R\) is described. The inner limits are functions of the outer variable; you cannot swap numerical limits casually." data-tip-title="Fubini’s theorem" type="button">Fubini</button>-type statement for a nonrectangular region.)</p>
+<p>1. If \(R\) is a type I region, \(a\le x\le b\) and \(g(x)\le y\le h(x)\), then</p>
+<p class="eq">\[\iint_{R} f(x,y)\,dA = \int_{a}^{b}\int_{g(x)}^{h(x)} f(x,y)\,dy\,dx.\]</p>
+<p>2. If \(R\) is a type II region, \(c\le y\le d\) and \(g(y)\le x\le h(y)\), then</p>
+<p class="eq">\[\iint_{R} f(x,y)\,dA = \int_{c}^{d}\int_{g(y)}^{h(y)} f(x,y)\,dx\,dy.\]</p>
+</div>
+<div class="box note">
+<p class="kicker">Note</p>
+<p>The two formulas are not interchangeable by a casual swap of the numerical limits. The inner limits are functions of the outer variable, and the order is recorded in the differential: write \(dA=dy\,dx\) when the first integration is in \(y\), and write \(dA=dx\,dy\) when the first integration is in \(x\).</p>
+</div>
+<article class="card" id="example-2">
+<p class="head">Example 2</p>
+<div class="body">
+<h3>Integrating first with respect to \(x\)</h3>
+<p>Evaluate \(\iint_{R}\bigl(4+\tfrac{1}{y}\bigr)\,dA\), where \(R\) is the region bounded by the lines \(x=y\), \(x=10-y\), and \(y=2\).</p>
+<div class="mini-acc">
+<button aria-expanded="false" class="acc-btn" type="button">▸ Approach</button>
+<div class="acc-body"><div class="acc-inner"><div class="approach"><p class="h">Approach</p><p>Horizontal slices of the region run from one slanted line to the other, so a type II description is natural. Integrate first with respect to \(x\), treating \(y\) as constant, then integrate the resulting function of \(y\) between the horizontal bounds of the region.</p></div></div></div>
+</div>
+<div class="mini-acc">
+<button aria-expanded="false" class="acc-btn" type="button">▸ Solution</button>
+<div class="acc-body"><div class="acc-inner">
+<p class="sol-label">Solution</p>
+<p>The slanted lines meet when \(y=10-y\), so \(y=5\), at the point \((5,5)\). The third side is the horizontal line \(y=2\), which meets \(x=y\) at \((2,2)\) and \(x=10-y\) at \((8,2)\) (<a href="#figure-8">Figure 8</a>). For each \(y\) from \(2\) to \(5\), a horizontal slice runs from \(x=y\) to \(x=10-y\). Thus</p>
+<p class="eq">\[\iint_{R}\left(4+\frac{1}{y}\right)\,dA = \int_{2}^{5}\int_{y}^{10-y}\left(4+\frac{1}{y}\right)\,dx\,dy.\]</p>
+<p>The inner antiderivative is immediate:</p>
+<p class="eq">\[\int_{y}^{10-y}\left(4+\frac{1}{y}\right)\,dx = \left(4+\frac{1}{y}\right)\bigl((10-y)-y\bigr) = \left(4+\frac{1}{y}\right)(10-2y) = 38-8y+\frac{10}{y}.\]</p>
+<p>The outer integral is</p>
+<p class="eq">\[\int_{2}^{5}\left(38-8y+\frac{10}{y}\right)\,dy = \Bigl[38y-4y^{2}+10\ln y\Bigr]_{2}^{5}\]</p>
+<p class="eq">\[= \bigl(190-100+10\ln 5\bigr)-\bigl(76-16+10\ln 2\bigr) = 30+10\ln\frac{5}{2}.\]</p>
+<p>The corresponding solid is shown in <a href="#figure-9">Figure 9</a>.</p>
+</div></div>
+</div>
+</div>
+</article>
+<figure class="fig" id="figure-8">
+<img alt="A triangular region R with vertices at (2,2), (8,2), and (5,5)." src="figures/fig08_ex2_region.png"/>
+<figcaption class="cap"><strong>Figure 8.</strong> The region of Example 2 is type II: for each \(y\) between 2 and 5, \(x\) runs from the line \(x=y\) to the line \(x=10-y\).</figcaption>
+</figure>
+<figure class="fig" id="figure-9">
+<img alt="A solid standing above the triangular region of Example 2 and below the surface z equals 4 plus 1 over y." src="figures/fig09_ex2_volume.png"/>
+<figcaption class="cap"><strong>Figure 9.</strong> The graph of \(z=4+\frac{1}{y}\) over the region of Example 2.</figcaption>
+</figure>
+<article class="card qc" id="quick-check-2">
+<p class="head">Quick Check 2</p>
+<div class="body">
+<p>Can the integral of Example 2 be written as an iterated integral in which the first integration is with respect to \(y\)? If so, how many iterated integrals are needed?</p>
+<ul class="choices">
+<li><label><input name="qc2" type="radio" value="a"/> No; a type I description of this region is impossible.</label></li>
+<li><label><input name="qc2" type="radio" value="b"/> Yes, as a single iterated integral.</label></li>
+<li><label><input name="qc2" type="radio" value="c"/> Yes, but two iterated integrals are needed.</label></li>
+<li><label><input name="qc2" type="radio" value="d"/> Only if the integrand is constant.</label></li>
+</ul>
+<button class="check-btn" data-answer="c" data-check="2" type="button">Check</button>
+<div class="feedback" id="fb-2"></div>
+</div>
+</article>
+<div class="attr" id="attribution">
+<h2>Attribution and license</h2>
+<p>The explanatory text, worked examples, and original figures on this page were written for this draft. They are not a quotation or reproduction of the Pearson textbook.</p>
+<p>Figures 3, 7, and 16, and any wording reused from the corresponding discussion, are from <em>Calculus Volume 3</em> by Gilbert Strang (Massachusetts Institute of Technology) and Edwin “Jed” Herman (University of Wisconsin-Stevens Point), published by OpenStax, Rice University. Original section: <a href="https://openstax.org/books/calculus-volume-3/pages/5-2-double-integrals-over-general-regions">https://openstax.org/books/calculus-volume-3/pages/5-2-double-integrals-over-general-regions</a>. Textbook content produced by OpenStax is licensed under a <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)</a>. Access for free at <a href="https://openstax.org">openstax.org</a>.</p>
+<p>The section and subsection headings, the order of topics, and the kinds of examples follow, as a structural reference only, Briggs, Cochran, Gillett, and Schulz, <em>Calculus: Early Transcendentals</em>, 3rd ed., §16.2 Double Integrals over General Regions (Pearson, 2019). That book is copyrighted; its prose, worked numbers, and figures are not reproduced here. The section exercises were omitted.</p>
+</div><nav aria-label="Previous and next" class="pager"><a class="prev" href="iterated-integrals.html" rel="prev"><small>Previous</small><span>Iterated Integrals</span></a><a class="next" href="choosing-order.html" rel="next"><small>Next</small><span>Choosing and Changing the Order of Integration</span></a></nav></div></main></div></body>
+</html>
