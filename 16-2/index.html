@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>16.2 Double Integrals over General Regions — interactive mockup</title>
+<style>
+
+:root {
+  --bg: #f4f1ea;
+  --paper: #fffcf7;
+  --text: #1c1b19;
+  --muted: #5c5852;
+  --faint: #8a857c;
+  --line: #ddd6c8;
+  --accent: #0b5c8e;
+  --accent-soft: #e7f2f8;
+  --link: #0064a0;
+  --nav-bg: #1b242e;
+  --nav-text: #f3efe7;
+  --nav-muted: #b7c0c9;
+  --btn: #f3efe7;
+  --btn-border: #d5d0c6;
+  --def-bg: #e8f1f8;
+  --def-bar: #0b5c8e;
+  --thm-bg: #f3eef8;
+  --thm-bar: #5b3a8c;
+  --note-bg: #f3f8f5;
+  --note-bar: #2d7a4f;
+  --imp-bg: #fff8ee;
+  --imp-bar: #b26a00;
+  --ex-bg: #e8edf2;
+  --ex-bar: #8a8a8a;
+  --qc-bg: #fff6e3;
+  --qc-bar: #b26a00;
+  --ask-bg: #e8f4fb;
+  --ask-bar: #0b5c8e;
+  --ok: #1b7a45;
+  --ok-bg: #e7f6ec;
+  --bad: #9b2c2c;
+  --bad-bg: #fdecec;
+  --shadow: 0 8px 28px rgba(28, 27, 25, 0.10);
+  --radius: 10px;
+  --nav-h: 56px;
+  --toc-w: 230px;
+  --measure: 42rem;
+  --font: "Times New Roman", Times, serif;
+  --sans: Arial, Helvetica, sans-serif;
+  --fs: 18px;
+}
+html[data-theme="dark"] {
+  --bg: #121418;
+  --paper: #1b1e24;
+  --text: #eeeae3;
+  --muted: #b5b0a7;
+  --faint: #8e8a82;
+  --line: #343843;
+  --accent: #7eb7dc;
+  --accent-soft: #1d303d;
+  --link: #8ec5e8;
+  --nav-bg: #0e1116;
+  --nav-text: #f3efe7;
+  --nav-muted: #9aa3ad;
+  --btn: #262a33;
+  --btn-border: #3c414c;
+  --def-bg: #1a2a36;
+  --def-bar: #7eb7dc;
+  --thm-bg: #2a2436;
+  --thm-bar: #b59adf;
+  --note-bg: #1c2a22;
+  --note-bar: #6cbc8a;
+  --imp-bg: #2a2318;
+  --imp-bar: #e0a44a;
+  --ex-bg: #262a33;
+  --ex-bar: #9aa3ad;
+  --qc-bg: #2a2418;
+  --qc-bar: #e0a44a;
+  --ask-bg: #1a2a36;
+  --ask-bar: #7eb7dc;
+  --ok: #6cbc8a;
+  --ok-bg: #1c2a22;
+  --bad: #e08a8a;
+  --bad-bg: #3a2222;
+  --shadow: 0 8px 28px rgba(0,0,0,0.35);
+}
+* { box-sizing: border-box; }
+html { font-size: var(--fs); scroll-behavior: smooth; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.65; }
+body { padding-top: var(--nav-h); }
+a { color: var(--link); }
+button, input, select { font-family: var(--sans); }
+img { max-width: 100%; height: auto; }
+.skip { position: absolute; left: -999px; top: 0; }
+.skip:focus { left: 8px; top: 8px; z-index: 80; background: #fff; padding: 0.4em 0.7em; }
+
+/* ----- top nav ----- */
+.topnav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+  height: var(--nav-h); background: var(--nav-bg); color: var(--nav-text);
+  display: flex; align-items: center; gap: 0.45rem; padding: 0 0.7rem;
+  font-family: var(--sans); box-shadow: 0 1px 0 rgba(255,255,255,0.06);
+}
+.topnav a, .topnav button.nav-link {
+  color: var(--nav-text); text-decoration: none; background: transparent;
+  border: 1px solid transparent; border-radius: 8px;
+  padding: 0.4rem 0.7rem; font-size: 0.82rem; cursor: pointer; white-space: nowrap;
+}
+.topnav a:hover, .topnav button.nav-link:hover { background: rgba(255,255,255,0.08); }
+.brand { font-weight: 700; letter-spacing: 0.01em; padding: 0 0.4rem; font-size: 0.92rem; white-space: nowrap; }
+.brand span { font-weight: 400; color: var(--nav-muted); margin-left: 0.35rem; }
+.nav-spacer { flex: 1; }
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12);
+  background: transparent; color: var(--nav-text); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 1rem;
+}
+.icon-btn:hover { background: rgba(255,255,255,0.08); }
+.contents-wrap { position: relative; }
+.contents-menu {
+  display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 280px;
+  background: var(--paper); color: var(--text); border: 1px solid var(--line);
+  border-radius: 8px; box-shadow: var(--shadow); max-height: 70vh; overflow: auto; z-index: 45;
+  padding: 0.35rem 0;
+}
+.contents-wrap.open .contents-menu { display: block; }
+.contents-menu a { display: block; padding: 0.45rem 0.9rem; color: var(--text); text-decoration: none; font-size: 0.88rem; }
+.contents-menu a:hover, .contents-menu a:focus { background: var(--accent-soft); color: var(--accent); }
+.contents-menu .label { padding: 0.4rem 0.9rem 0.15rem; font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); }
+.progress {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,0.12);
+}
+.progress > i { display: block; height: 100%; width: 0; background: #e0a44a; }
+.toast {
+  position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%);
+  background: var(--nav-bg); color: var(--nav-text); padding: 0.55rem 0.9rem;
+  border-radius: 8px; font-family: var(--sans); font-size: 0.85rem; z-index: 60;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.toast.show { opacity: 1; }
+
+/* ----- layout ----- */
+.layout { display: grid; grid-template-columns: var(--toc-w) 1fr; gap: 0; max-width: 1180px; margin: 0 auto; }
+.toc {
+  position: sticky; top: calc(var(--nav-h) + 8px); align-self: start;
+  max-height: calc(100vh - var(--nav-h) - 16px); overflow: auto;
+  padding: 1.2rem 0.8rem 2rem 1rem; font-family: var(--sans);
+}
+.toc h2 { margin: 0 0 0.6rem; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); font-weight: 700; }
+.toc a { display: block; color: var(--muted); text-decoration: none; font-size: 0.82rem; line-height: 1.35; padding: 0.38rem 0.55rem; border-left: 3px solid transparent; border-radius: 0 6px 6px 0; }
+.toc a:hover { color: var(--text); background: rgba(0,0,0,0.04); }
+html[data-theme="dark"] .toc a:hover { background: rgba(255,255,255,0.04); }
+.toc a.active { color: var(--accent); border-left-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+.toc a.sub { padding-left: 1.15rem; font-size: 0.78rem; }
+.main { background: var(--paper); min-height: calc(100vh - var(--nav-h)); padding: 1.6rem 2.2rem 4rem; box-shadow: var(--shadow); }
+.measure { max-width: var(--measure); margin: 0 auto; }
+
+/* ----- typography ----- */
+h1.page-title { font-family: var(--sans); font-size: 1.85rem; line-height: 1.2; margin: 0 0 0.8rem; letter-spacing: -0.02em; }
+p { margin: 0 0 1em; }
+.lede { font-size: 1.05em; }
+.banner { background: #fff6e3; border: 1px solid #e0c48a; color: #5a4500; border-radius: 8px; padding: 0.65rem 0.9rem; font-family: var(--sans); font-size: 0.85rem; margin: 0 0 1.2rem; }
+html[data-theme="dark"] .banner { background: #2a2318; border-color: #6b5420; color: #e8d5a0; }
+.toolbar { display: flex; gap: 0.45rem; flex-wrap: wrap; margin: 0 0 1.1rem; }
+.toolbar button, .chip {
+  font-family: var(--sans); font-size: 0.8rem; padding: 0.35rem 0.7rem; border-radius: 999px;
+  border: 1px solid var(--btn-border); background: var(--btn); color: var(--text); cursor: pointer;
+}
+.toolbar button:hover, .chip:hover { border-color: var(--accent); color: var(--accent); }
+.fig { margin: 1.2rem 0 1.4rem; text-align: center; }
+.fig img { border: 0; border-radius: 4px; }
+.fig .cap { text-align: left; font-family: var(--sans); font-size: 0.78rem; line-height: 1.45; color: var(--text); margin: 0.4rem auto 0; max-width: 640px; }
+.fig .cap .credit { color: var(--muted); }
+.eq { text-align: center; margin: 0.9em 0 1.1em; overflow-x: auto; }
+
+/* boxes */
+.box { border: 1px solid var(--line); border-top: 4px solid var(--def-bar); border-radius: 4px; padding: 0.9rem 1.15rem 0.55rem; margin: 1.3rem 0; background: var(--def-bg); }
+.box.thm { background: var(--thm-bg); border-top-color: var(--thm-bar); }
+.box.note { background: var(--note-bg); border: 1px solid var(--line); border-left: 5px solid var(--note-bar); border-top: 1px solid var(--line); }
+.box.imp { background: var(--imp-bg); border: 1px solid var(--line); border-left: 5px solid var(--imp-bar); border-top: 1px solid var(--line); }
+.box .kicker { font-family: var(--sans); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 0.55rem; padding: 0 0 0.4rem; border-bottom: 1px solid var(--line); }
+.box.def .kicker { color: var(--def-bar); }
+.box.thm .kicker { color: var(--thm-bar); }
+.box.note .kicker, .box.imp .kicker { border: 0; padding: 0; margin-bottom: 0.35rem; }
+.box.note .kicker { color: var(--note-bar); }
+.box.imp .kicker { color: var(--imp-bar); }
+.box h3 { margin: 0 0 0.45rem; font-size: 1.02rem; }
+
+/* subsection accordion */
+.subacc { margin: 1.15rem 0 0.7rem; border-radius: 8px; }
+.subacc > .acc-btn {
+  width: 100%; text-align: left; cursor: pointer;
+  font-family: var(--sans); font-weight: 700; color: var(--text);
+  padding: 0.55rem 0.85rem; line-height: 1.35;
+  background: #ece8e0; border: 1px solid var(--line); border-left: 5px solid #1d1d1d;
+  border-radius: 6px; display: flex; align-items: center; gap: 0.55rem;
+}
+html[data-theme="dark"] .subacc > .acc-btn { background: #262a33; border-left-color: #d0cdc6; }
+.subacc.level-3 > .acc-btn { font-size: 1.05rem; background: #f3f0ea; border-left-color: #5a5a5a; padding: 0.48rem 0.8rem; }
+html[data-theme="dark"] .subacc.level-3 > .acc-btn { background: #22262e; }
+.subacc > .acc-btn .chev { width: 0.7rem; transition: transform 0.25s ease; flex: 0 0 auto; }
+.subacc.is-open > .acc-btn .chev { transform: rotate(90deg); }
+.subacc.level-2 > .acc-btn { font-size: 1.2rem; }
+.acc-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s ease; }
+.subacc.is-open > .acc-body { grid-template-rows: 1fr; }
+.acc-inner { overflow: hidden; }
+.acc-pad { padding: 0.9rem 0.2rem 0.3rem; }
+
+/* examples / qc */
+.card { background: var(--paper); border: 1px solid var(--line); border-left: 6px solid var(--ex-bar); border-radius: 8px; margin: 1.4rem 0; overflow: hidden; }
+.card.qc { border-left-color: var(--qc-bar); }
+.card .head { margin: 0; padding: 0.65rem 1.15rem 0.5rem; background: var(--ex-bg); font-family: var(--sans); font-size: 0.85rem; color: var(--ex-bar); }
+.card.qc .head { background: var(--qc-bg); color: var(--qc-bar); }
+.card .body { padding: 0.7rem 1.15rem 0.9rem; }
+.card h3 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+.mini-acc { margin: 0.55rem 0 0.2rem; }
+.mini-acc > .acc-btn {
+  cursor: pointer; background: transparent; border: 0; color: var(--link);
+  font-family: var(--sans); font-weight: 700; font-size: 0.88rem; padding: 0.2rem 0; display: flex; align-items: center; gap: 0.35rem;
+}
+.mini-acc > .acc-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s ease; }
+.mini-acc.is-open > .acc-body { grid-template-rows: 1fr; }
+.approach { background: #eef7ee; border: 1px solid #cfe6cf; border-radius: 10px; padding: 0.7rem 0.95rem; margin: 0 0 0.8rem; }
+html[data-theme="dark"] .approach { background: #1c2a22; border-color: #2d4a38; }
+.approach .h { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; margin: 0 0 0.3rem; }
+.approach p { margin: 0; font-size: 0.97em; color: var(--muted); }
+.sol-label { font-family: var(--sans); font-weight: 700; font-size: 0.9rem; margin: 0 0 0.5rem; }
+.step { opacity: 0; transform: translateY(6px); max-height: 0; overflow: hidden; transition: opacity 0.3s, transform 0.3s, max-height 0.3s; }
+.step.shown { opacity: 1; transform: none; max-height: 80rem; overflow: visible; margin-bottom: 0.4rem; }
+.step-btns { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0.4rem 0 0.7rem; }
+.step-btns button { font-family: var(--sans); font-size: 0.82rem; padding: 0.4rem 0.75rem; border-radius: 8px; border: 1px solid var(--btn-border); background: var(--btn); color: var(--text); cursor: pointer; }
+.step-btns button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* QC */
+.choices { list-style: none; margin: 0.4rem 0 0.7rem; padding: 0; }
+.choices li { margin: 0 0 0.4rem; }
+.choices label {
+  display: flex; gap: 0.55rem; align-items: flex-start; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 8px; padding: 0.5rem 0.7rem; background: var(--bg);
+}
+.choices label:hover { border-color: var(--accent); }
+.choices input { margin-top: 0.3rem; }
+.feedback { display: none; border-radius: 8px; padding: 0.6rem 0.8rem; font-family: var(--sans); font-size: 0.9rem; margin: 0.3rem 0 0.2rem; }
+.feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); }
+.feedback.bad { display: block; background: var(--bad-bg); color: var(--bad); }
+.check-btn { font-family: var(--sans); background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 0.45rem 0.9rem; cursor: pointer; font-size: 0.88rem; }
+
+/* terms / tooltips */
+.term {
+  background: none; border: 0; padding: 0; margin: 0;
+  color: inherit; font: inherit; cursor: help;
+  border-bottom: 1px dotted var(--accent);
+  border-radius: 0;
+}
+.term:hover, .term:focus { background: var(--accent-soft); outline: none; }
+.tooltip {
+  position: absolute; z-index: 55; max-width: 22rem;
+  background: var(--nav-bg); color: var(--nav-text);
+  border-radius: 10px; padding: 0.7rem 0.85rem; box-shadow: var(--shadow);
+  font-size: 0.92rem; line-height: 1.5; display: none;
+}
+.tooltip.show { display: block; }
+.tooltip .tip-title { font-family: var(--sans); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: #e0a44a; margin: 0 0 0.3rem; }
+.tooltip .close { position: absolute; top: 0.25rem; right: 0.4rem; background: none; border: 0; color: var(--nav-muted); cursor: pointer; font-size: 1.1rem; }
+
+/* drawer */
+.drawer-tab {
+  position: fixed; right: 0; top: 42%; z-index: 42;
+  writing-mode: vertical-rl; transform: rotate(180deg);
+  background: var(--accent); color: #fff; border: 0; border-radius: 8px 0 0 8px;
+  padding: 0.85rem 0.4rem; font-family: var(--sans); font-size: 0.8rem; font-weight: 700;
+  letter-spacing: 0.06em; cursor: pointer; box-shadow: var(--shadow);
+}
+.drawer {
+  position: fixed; top: 0; right: 0; height: 100vh; width: min(380px, 92vw);
+  background: var(--paper); color: var(--text); z-index: 50;
+  box-shadow: var(--shadow); transform: translateX(100%);
+  transition: transform 0.32s ease; display: flex; flex-direction: column;
+  padding-top: var(--nav-h);
+}
+.drawer.open { transform: translateX(0); }
+.drawer header { display: flex; align-items: center; justify-content: space-between; padding: 0.8rem 1rem; border-bottom: 1px solid var(--line); font-family: var(--sans); }
+.drawer header h2 { margin: 0; font-size: 1rem; }
+.drawer .close { background: none; border: 0; font-size: 1.4rem; cursor: pointer; color: var(--muted); }
+.drawer .scroll { overflow: auto; padding: 0.9rem 1.05rem 2rem; }
+.drawer h3 { font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin: 1rem 0 0.35rem; }
+.glos { display: block; width: 100%; text-align: left; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.6rem 0.75rem; margin: 0 0 0.45rem; cursor: pointer; color: inherit; }
+.glos:hover { border-color: var(--accent); }
+.glos strong { display: block; font-family: var(--sans); font-size: 0.88rem; margin-bottom: 0.15rem; }
+.glos span { font-size: 0.92rem; }
+.backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 48; display: none; }
+.backdrop.show { display: block; }
+
+/* ask grok */
+.ask { background: var(--ask-bg); border: 1px solid var(--line); border-left: 4px solid var(--ask-bar); border-radius: 8px; padding: 0.8rem 1.05rem 0.9rem; margin: 0 0 1.3rem; }
+.ask .k { font-family: var(--sans); font-weight: 700; color: var(--ask-bar); margin: 0 0 0.45rem; font-size: 0.95rem; }
+.ask a.btn { display: inline-block; background: var(--ask-bar); color: #fff; text-decoration: none; font-family: var(--sans); font-size: 0.9rem; padding: 0.5rem 0.95rem; border-radius: 8px; }
+.ask a.btn:hover { filter: brightness(1.08); }
+.ask ul { margin: 0.45rem 0 0; padding: 0 0 0 1.2rem; font-family: var(--sans); font-size: 0.88rem; color: var(--muted); }
+.topnav .brand, .topnav .nav-link, .topnav .icon-btn, .topnav .ask-nav { flex-shrink: 0; }
+.ask-nav {
+  background: #e0a44a !important; color: #1b242e !important; font-weight: 700 !important;
+  border: 1px solid #e0a44a !important; padding: 0.38rem 0.75rem !important;
+}
+.ask-nav:hover { filter: brightness(1.08); }
+html[data-theme="dark"] .ask a.btn { background: #e0a44a; color: #1b242e; }
+
+/* interactive figure */
+.live { border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem 1rem 1rem; margin: 1.2rem 0 1.4rem; background: var(--bg); }
+.live h3 { font-family: var(--sans); margin: 0 0 0.35rem; font-size: 1rem; }
+.live .hint { font-family: var(--sans); font-size: 0.82rem; color: var(--muted); margin: 0 0 0.7rem; }
+.live .row { display: grid; grid-template-columns: 1fr; gap: 0.8rem; }
+@media (min-width: 720px) { .live .row { grid-template-columns: minmax(280px, 1.25fr) minmax(200px, 0.75fr); align-items: start; } }
+.live canvas { width: 100%; height: auto; aspect-ratio: 4 / 3; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; display: block; touch-action: none; }
+.ctrls label { display: grid; grid-template-columns: 6.5rem 1fr 2.6rem; gap: 0.4rem; align-items: center; font-family: var(--sans); font-size: 0.82rem; margin: 0 0 0.55rem; }
+.ctrls input[type=range] { width: 100%; }
+.live .readout { font-family: var(--sans); font-size: 0.88rem; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 0.65rem 0.75rem; margin-top: 0.4rem; }
+.live .readout p { margin: 0 0 0.35rem; }
+
+.attr { margin: 2rem 0 0; padding: 1rem 1.15rem 0.5rem; border: 1px solid var(--line); background: var(--bg); border-radius: 6px; font-size: 0.85rem; color: var(--muted); }
+.attr h2 { font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); margin: 0 0 0.5rem; }
+
+@media (max-width: 900px) {
+  .layout { display: block; }
+  .toc { position: fixed; z-index: 46; top: var(--nav-h); left: 0; bottom: 0; width: min(280px, 86vw); background: var(--paper); transform: translateX(-105%); transition: transform 0.28s ease; box-shadow: var(--shadow); }
+  .toc.open { transform: translateX(0); }
+  .main { padding: 1.2rem 1rem 3.5rem; }
+  .toc-btn { display: inline-flex !important; }
+}
+.toc-btn { display: none; }
+
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] },
+  options: { enableMenu: false }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topnav" role="banner">
+  <button type="button" class="icon-btn toc-btn" id="tocToggle" aria-label="Open table of contents" title="Contents">☰</button>
+  <div class="brand">16.2 <span>Double Integrals</span></div>
+  <a class="nav-link" id="prevLink" href="#">◀ Previous</a>
+  <div class="contents-wrap" id="contentsWrap">
+    <button type="button" class="nav-link" id="contentsBtn" aria-expanded="false">Contents ▾</button>
+    <div class="contents-menu" id="contentsMenu" role="menu">
+      <div class="label">This chapter (dummy)</div>
+      <a href="#">16.1 Double Integrals over Rectangular Regions</a>
+      <a href="#page-top"><strong>16.2 Double Integrals over General Regions</strong></a>
+      <a href="#">16.3 Double Integrals in Polar Coordinates</a>
+      <div class="label">In this section</div>
+      <a href="#general-regions">General Regions of Integration</a>
+      <a href="#iterated-integrals">Iterated Integrals</a>
+      <a href="#change-of-perspective">Change of Perspective</a>
+      <a href="#choosing-order">Choosing and Changing the Order of Integration</a>
+      <a href="#two-surfaces">Regions Between Two Surfaces</a>
+      <a href="#decomposition">Decomposition of Regions</a>
+      <a href="#area">Finding Area by Double Integrals</a>
+    </div>
+  </div>
+  <a class="nav-link" id="nextLink" href="#">Next ▶</a>
+  <div class="nav-spacer"></div>
+  <button type="button" class="icon-btn" id="fsDown" title="Smaller text" aria-label="Decrease font size">A−</button>
+  <button type="button" class="icon-btn" id="fsUp" title="Larger text" aria-label="Increase font size">A+</button>
+  <button type="button" class="icon-btn" id="themeBtn" title="Toggle light/dark mode" aria-label="Toggle dark mode">◐</button>
+  <a class="nav-link ask-nav" id="askGrokNav" href="https://grok.com/?q=I%27m%20a%20Calculus%20III%20student%20reading%20a%20draft%20section%20on%20Double%20Integrals%20over%20General%20Regions%20%28following%20the%20topic%20order%20of%20Briggs%20%C2%A716.2%3B%20the%20wording%20is%20original%20and%20is%20not%20a%20quotation%20of%20the%20Pearson%20textbook%29.%0A%0AThe%20section%20covers%20double%20integrals%20over%20nonrectangular%20regions%2C%20type%20I%20and%20type%20II%20descriptions%2C%20Fubini-type%20iterated%20integrals%2C%20changing%20the%20order%20of%20integration%2C%20volume%20between%20two%20surfaces%2C%20decomposition%20of%20regions%2C%20and%20area%20as%20the%20integral%20of%201%20over%20R.%0A%0AType%20I%3A%20a%20%E2%89%A4%20x%20%E2%89%A4%20b%2C%20g%28x%29%20%E2%89%A4%20y%20%E2%89%A4%20h%28x%29%2C%20%20%E2%88%AC_R%20f%20dA%20%3D%20%E2%88%AB_a%5Eb%20%E2%88%AB_%7Bg%28x%29%7D%5E%7Bh%28x%29%7D%20f%28x%2Cy%29%20dy%20dx.%0AType%20II%3A%20c%20%E2%89%A4%20y%20%E2%89%A4%20d%2C%20g%28y%29%20%E2%89%A4%20x%20%E2%89%A4%20h%28y%29%2C%20%20%E2%88%AC_R%20f%20dA%20%3D%20%E2%88%AB_c%5Ed%20%E2%88%AB_%7Bg%28y%29%7D%5E%7Bh%28y%29%7D%20f%28x%2Cy%29%20dx%20dy.%0AArea%3A%20A%20%3D%20%E2%88%AC_R%201%20dA.%20%20If%20R%20%3D%20R1%20%E2%88%AA%20R2%20%28overlap%20of%20area%20zero%29%2C%20%E2%88%AC_R%20f%20dA%20%3D%20%E2%88%AC_%7BR1%7D%20f%20dA%20%2B%20%E2%88%AC_%7BR2%7D%20f%20dA.%0A%0ADon%27t%20summarize%20or%20explain%20it%20yet.%20Ask%20me%20what%20specific%20part%20I%27m%20reading%20or%20stuck%20on%2C%20and%20what%20my%20question%20is.%20Then%20help%20me%20with%20hints%20and%20explanations%20rather%20than%20just%20giving%20answers." target="_blank" rel="noopener">Ask Grok</a>
+  <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+</header>
+<div class="backdrop" id="backdrop"></div>
+<button type="button" class="drawer-tab" id="drawerTab" aria-controls="drawer" aria-expanded="false">Glossary</button>
+<aside class="drawer" id="drawer" aria-label="Glossary and formula sheet" hidden>
+  <header>
+    <h2>Glossary &amp; formulas</h2>
+    <button type="button" class="close" id="drawerClose" aria-label="Close glossary">×</button>
+  </header>
+  <div class="scroll">
+    <p style="margin:0 0 0.6rem;font-family:var(--sans);font-size:0.85rem;color:var(--muted)">Click a term to jump to its first use in the section.</p>
+    <h3>Key terms</h3>
+    <button type="button" class="glos" data-jump="#term-riemann"><strong>Riemann sum</strong><span>A sum \(\sum f(x_k^*,y_k^*)\Delta A_k\) over rectangles that lie inside \(R\).</span></button>
+    <button type="button" class="glos" data-jump="#term-double-integral"><strong>Double integral over a general region</strong><span>The limit of those Riemann sums as the longest diagonal \(\Delta\to 0\).</span></button>
+    <button type="button" class="glos" data-jump="#term-iterated"><strong>Iterated integral</strong><span>A double integral written as two single integrals, one inside the other.</span></button>
+    <button type="button" class="glos" data-jump="#term-type-i"><strong>Type I region</strong><span>\(a\le x\le b\) and \(g(x)\le y\le h(x)\). Vertical slices stay inside \(R\).</span></button>
+    <button type="button" class="glos" data-jump="#term-type-ii"><strong>Type II region</strong><span>\(c\le y\le d\) and \(g(y)\le x\le h(y)\). Horizontal slices stay inside \(R\).</span></button>
+    <button type="button" class="glos" data-jump="#term-fubini"><strong>Fubini’s theorem (nonrectangular)</strong><span>If \(f\) is continuous on \(R\), the double integral equals the matching type I or type II iterated integral.</span></button>
+    <button type="button" class="glos" data-jump="#term-decomposition"><strong>Decomposition</strong><span>If \(R=R_1\cup R_2\) overlap only on a curve, the integral over \(R\) is the sum of the integrals over the pieces.</span></button>
+    <h3>Type I</h3>
+    <button type="button" class="glos" data-jump="#term-type-i"><strong>Iterated formula</strong><span>\[\iint_R f(x,y)\,dA=\int_a^b\int_{g(x)}^{h(x)} f(x,y)\,dy\,dx\]</span></button>
+    <h3>Type II</h3>
+    <button type="button" class="glos" data-jump="#term-type-ii"><strong>Iterated formula</strong><span>\[\iint_R f(x,y)\,dA=\int_c^d\int_{g(y)}^{h(y)} f(x,y)\,dx\,dy\]</span></button>
+    <h3>Area</h3>
+    <button type="button" class="glos" data-jump="#term-area"><strong>Area of \(R\)</strong><span>\[A=\iint_R 1\,dA=\int_a^b\bigl(h(x)-g(x)\bigr)\,dx\]</span></button>
+    <h3>Decomposition</h3>
+    <button type="button" class="glos" data-jump="#term-decomposition"><strong>Additivity</strong><span>\[\iint_R f\,dA=\iint_{R_1} f\,dA+\iint_{R_2} f\,dA\]</span></button>
+    <h3>Volume between surfaces</h3>
+    <button type="button" class="glos" data-jump="#term-two-surfaces"><strong>\(f\ge g\) over \(R\)</strong><span>\[V=\iint_R\bigl(f(x,y)-g(x,y)\bigr)\,dA\]</span></button>
+  </div>
+</aside>
+<div class="tooltip" id="tooltip" role="tooltip"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<div class="layout">
+<aside class="toc" id="toc" aria-label="On this page">
+  <h2>On this page</h2>
+  <a href="#general-regions">General Regions of Integration</a>
+  <a href="#iterated-integrals">Iterated Integrals</a>
+  <a href="#change-of-perspective" class="sub">Change of Perspective</a>
+  <a href="#choosing-order">Choosing and Changing the Order</a>
+  <a href="#two-surfaces">Regions Between Two Surfaces</a>
+  <a href="#decomposition">Decomposition of Regions</a>
+  <a href="#area">Finding Area by Double Integrals</a>
+  <a href="#live-figure">Interactive type I region</a>
+</aside>
+<main class="main" id="main">
+<div class="measure" id="page-top">
+<div class="banner"><strong>Interactive mockup only</strong> — this page is a local file, not saved to Canvas. The wording and figures are original (or from OpenStax, with credit). The topic order follows Briggs, <em>Calculus: Early Transcendentals</em>, §16.2, as a structural reference only.</div>
+<h1 class="page-title">16.2 Double Integrals over General Regions</h1>
+
+<div class="ask">
+  <p class="k">Ask Grok about this section</p>
+  <p style="margin:0 0 0.7rem"><a class="btn" id="askGrokBox" href="https://grok.com/?q=I%27m%20a%20Calculus%20III%20student%20reading%20a%20draft%20section%20on%20Double%20Integrals%20over%20General%20Regions%20%28following%20the%20topic%20order%20of%20Briggs%20%C2%A716.2%3B%20the%20wording%20is%20original%20and%20is%20not%20a%20quotation%20of%20the%20Pearson%20textbook%29.%0A%0AThe%20section%20covers%20double%20integrals%20over%20nonrectangular%20regions%2C%20type%20I%20and%20type%20II%20descriptions%2C%20Fubini-type%20iterated%20integrals%2C%20changing%20the%20order%20of%20integration%2C%20volume%20between%20two%20surfaces%2C%20decomposition%20of%20regions%2C%20and%20area%20as%20the%20integral%20of%201%20over%20R.%0A%0AType%20I%3A%20a%20%E2%89%A4%20x%20%E2%89%A4%20b%2C%20g%28x%29%20%E2%89%A4%20y%20%E2%89%A4%20h%28x%29%2C%20%20%E2%88%AC_R%20f%20dA%20%3D%20%E2%88%AB_a%5Eb%20%E2%88%AB_%7Bg%28x%29%7D%5E%7Bh%28x%29%7D%20f%28x%2Cy%29%20dy%20dx.%0AType%20II%3A%20c%20%E2%89%A4%20y%20%E2%89%A4%20d%2C%20g%28y%29%20%E2%89%A4%20x%20%E2%89%A4%20h%28y%29%2C%20%20%E2%88%AC_R%20f%20dA%20%3D%20%E2%88%AB_c%5Ed%20%E2%88%AB_%7Bg%28y%29%7D%5E%7Bh%28y%29%7D%20f%28x%2Cy%29%20dx%20dy.%0AArea%3A%20A%20%3D%20%E2%88%AC_R%201%20dA.%20%20If%20R%20%3D%20R1%20%E2%88%AA%20R2%20%28overlap%20of%20area%20zero%29%2C%20%E2%88%AC_R%20f%20dA%20%3D%20%E2%88%AC_%7BR1%7D%20f%20dA%20%2B%20%E2%88%AC_%7BR2%7D%20f%20dA.%0A%0ADon%27t%20summarize%20or%20explain%20it%20yet.%20Ask%20me%20what%20specific%20part%20I%27m%20reading%20or%20stuck%20on%2C%20and%20what%20my%20question%20is.%20Then%20help%20me%20with%20hints%20and%20explanations%20rather%20than%20just%20giving%20answers." target="_blank" rel="noopener">Ask Grok about this section</a></p>
+  <p style="margin:0;font-family:var(--sans);font-size:0.88rem;color:var(--muted)">A few tips:</p>
+  <ul>
+    <li>Ask for hints or explanations rather than just answers.</li>
+    <li>Paste the specific step you are stuck on.</li>
+    <li>Check what it says against the section and the Solutions.</li>
+  </ul>
+</div>
+
+<p class="lede">In the previous section the region of integration was a rectangle, with sides parallel to the coordinate axes. Most regions that arise in applications are not rectangles. A plate may be bounded by a parabola and a line, or the base of a solid may be a triangle or a more irregular set. The goal of this section is to extend the <button type="button" class="term" id="term-double-integral" data-tip-title="Double integral" data-tip="The limit of Riemann sums of \(f\) over rectangles that lie inside a region \(R\). When \(f\ge 0\), it equals the volume under \(z=f(x,y)\) and above \(R\).">double integral</button> to such regions and to evaluate it by <button type="button" class="term" id="term-iterated" data-tip-title="Iterated integral" data-tip="A double integral written as two single integrals, one inside the other. The inner limits may depend on the outer variable.">iterated integrals</button> whose limits describe the boundary.</p>
+
+<div class="toolbar">
+  <button type="button" id="expandAll">Expand all</button>
+  <button type="button" id="collapseAll">Collapse all</button>
+</div>
+
+<!-- ===================== General Regions ===================== -->
+<section class="subacc level-2" id="general-regions">
+<button type="button" class="acc-btn" aria-expanded="false"><svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M7 4l8 6-8 6z"/></svg>General Regions of Integration</button>
+<div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+
+<p>Let \(R\) be a bounded region in the \(xy\)-plane, and let \(f\) be defined on \(R\). To form a <button type="button" class="term" id="term-riemann" data-tip-title="Riemann sum" data-tip="A sum \(S=\sum f(x_k^*,y_k^*)\Delta A_k\) using sample points in those subrectangles that lie entirely inside \(R\).">Riemann sum</button> we first enclose \(R\) in a rectangle and partition that rectangle in the usual way. Only those subrectangles that lie entirely inside \(R\) are kept; any rectangle that crosses the boundary is discarded (<a href="#figure-1">Figure 1</a>). The part of \(R\) left uncovered by this choice shrinks as the partition is refined.</p>
+
+<figure class="fig" id="figure-1">
+  <img src="figures/fig01_partition.png" alt="A bounded irregular region R filled with a grid of smaller rectangles that lie entirely inside the boundary. Rectangles that would cross the boundary are omitted." />
+  <figcaption class="cap"><strong>Figure 1.</strong> A partition of a general region keeps only those rectangles that lie entirely inside \(R\). Rectangles that meet the boundary are left out.</figcaption>
+</figure>
+
+<p>If the \(k\)th retained rectangle has area \(\Delta A_{k}\) and contains a <button type="button" class="term" data-tip-title="Sample point" data-tip="A point \((x_k^*,y_k^*)\) chosen in the \(k\)th retained rectangle, at which the integrand is evaluated.">sample point</button> \((x_{k}^{*},y_{k}^{*})\), the corresponding Riemann sum is</p>
+<p class="eq">\[S = \sum_{k=1}^{n} f\!\left(x_{k}^{*},y_{k}^{*}\right)\Delta A_{k}.\]</p>
+<p>Let \(\Delta\) denote the length of the longest diagonal among the retained rectangles. As \(\Delta \to 0\), the number of rectangles grows, the uncovered strip along the boundary of \(R\) becomes negligible, and, for a well-behaved integrand, the sums approach a unique limit.</p>
+
+<div class="box def">
+  <p class="kicker">Definition</p>
+  <h3>Double Integral over a General Region</h3>
+  <p>If the Riemann sums just described approach a unique limit as \(\Delta \to 0\), that limit is the <strong>double integral</strong> of \(f\) over \(R\),</p>
+  <p class="eq">\[\iint_{R} f(x,y)\,dA = \lim_{\Delta \to 0}\sum_{k=1}^{n} f\!\left(x_{k}^{*},y_{k}^{*}\right)\Delta A_{k}.\]</p>
+  <p>When the limit exists, \(f\) is said to be <button type="button" class="term" data-tip-title="Integrable" data-tip="A function \(f\) is integrable on \(R\) when the limit of the Riemann sums exists. Continuity on a region with a piecewise smooth boundary is enough.">integrable</button> on \(R\). If \(f\) is continuous on a bounded region whose boundary consists of finitely many smooth curves, then \(f\) is integrable on \(R\).</p>
+</div>
+
+<p>When \(f(x,y)\ge 0\) on \(R\), the double integral equals the volume of the solid that stands above \(R\) and below the surface \(z=f(x,y)\) (<a href="#figure-2">Figure 2</a>). The same integral also gives the mass of a thin plate occupying \(R\) if \(f\) is the areal density of the plate.</p>
+
+<figure class="fig" id="figure-2">
+  <img src="figures/fig02_volume.png" alt="A solid in the first octant standing above a curved triangular region R and below a gently sloping surface z equals f of x y, with vertical walls along the boundary of R." />
+  <figcaption class="cap"><strong>Figure 2.</strong> If \(f\) is nonnegative on \(R\), the double integral of \(f\) over \(R\) is the volume of the solid under \(z=f(x,y)\) and above \(R\).</figcaption>
+</figure>
+
+</div></div></div>
+</section>
+
+<!-- ===================== Iterated Integrals ===================== -->
+<section class="subacc level-2" id="iterated-integrals">
+<button type="button" class="acc-btn" aria-expanded="false"><svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M7 4l8 6-8 6z"/></svg>Iterated Integrals</button>
+<div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+
+<p>Evaluating the integral by a Riemann sum is rarely practical. As in the rectangular case, we convert the double integral into an iterated integral, but now the inner limits are allowed to depend on the outer variable. The shape of \(R\) determines which description is convenient, and therefore which order of integration to use.</p>
+
+<p>A region is of <button type="button" class="term" id="term-type-i" data-tip-title="Type I region" data-tip="A region described by \(a\le x\le b\) and \(g(x)\le y\le h(x)\). Vertical lines meet the boundary at most twice.">type I</button> if it can be described by inequalities of the form</p>
+<p class="eq">\[a \le x \le b, \qquad g(x)\le y\le h(x).\]</p>
+<p>In other words, vertical lines meet the boundary of \(R\) at most twice: once on a lower curve \(y=g(x)\) and once on an upper curve \(y=h(x)\), while \(x\) runs from a constant \(a\) to a constant \(b\) (<a href="#figure-3">Figure 3</a>).</p>
+
+<figure class="fig" id="figure-3">
+  <img src="figures/fig03_typeI.jpg" alt="Three type I regions, each labeled D, lying between a lower curve y equals g1 of x and an upper curve y equals g2 of x, with vertical dashed lines at x equals a and x equals b." style="max-width:640px" />
+  <figcaption class="cap"><strong>Figure 3.</strong> Type I regions are described by a lower curve and an upper curve, with \(x\) running from \(a\) to \(b\). Vertical slices stay inside the region. <span class="credit">From OpenStax Calculus Volume 3, Figure 5.13, CC BY-NC-SA 4.0. The region is labeled \(D\) and the bounding curves are written \(g_1\) and \(g_2\); those play the same role as \(R\), \(g\), and \(h\) in the discussion here.</span></figcaption>
+</figure>
+
+<p>To see why an iterated integral computes the volume (when \(f\ge 0\)), slice the solid with planes perpendicular to the \(x\)-axis. At a fixed \(x\), the cross section is a region in a plane parallel to the \(yz\)-plane, and its area is the single integral</p>
+<p class="eq">\[A(x) = \int_{g(x)}^{h(x)} f(x,y)\,dy.\]</p>
+<p>Adding these slice areas from \(x=a\) to \(x=b\) produces the volume (<a href="#figure-4">Figure 4</a>):</p>
+<p class="eq">\[\iint_{R} f(x,y)\,dA = \int_{a}^{b} A(x)\,dx = \int_{a}^{b}\int_{g(x)}^{h(x)} f(x,y)\,dy\,dx.\]</p>
+
+<figure class="fig" id="figure-4">
+  <img src="figures/fig04_slicing.png" alt="A solid under a surface above a type I region R, with three vertical slices parallel to the yz-plane highlighted. The area of a typical slice is labeled A of x." />
+  <figcaption class="cap"><strong>Figure 4.</strong> Planes perpendicular to the \(x\)-axis cut the solid in slices whose area is \(A(x)\). Integrating \(A(x)\) from \(a\) to \(b\) recovers the volume.</figcaption>
+</figure>
+
+<!-- live figure sits naturally here -->
+<div class="live" id="live-figure">
+  <h3>Try it: a type I region</h3>
+  <p class="hint">Drag the sliders to change the lower curve \(y=kx^{2}\), the upper line \(y=H\), and the interval of \(x\)-values. The shaded region stays type I. A movable vertical slice shows the inner integral, and the area \(\iint_R 1\,dA\) updates as you go. You can also drag the slice on the plot.</p>
+  <div class="row">
+    <canvas id="typeICanvas" width="640" height="480" aria-label="Interactive type I region plot"></canvas>
+    <div class="ctrls">
+      <label><span>Height H</span> <input type="range" id="sH" min="20" max="80" value="50"> <span id="vH"></span></label>
+      <label><span>Curvature k</span> <input type="range" id="sK" min="2" max="20" value="8"> <span id="vK"></span></label>
+      <label><span>Bound a</span> <input type="range" id="sA" min="10" max="28" value="22"> <span id="vA"></span></label>
+      <label><span>Slice x</span> <input type="range" id="sX" min="-22" max="22" value="8"> <span id="vX"></span></label>
+      <div class="readout" id="typeIReadout"></div>
+    </div>
+  </div>
+</div>
+
+<article class="card" id="example-1">
+  <p class="head">Example 1</p>
+  <div class="body">
+    <h3>A type I region under a parabola</h3>
+    <p>Evaluate \(\iint_{R} 6x^{2}y\,dA\), where \(R\) is the region bounded by the parabola \(y=x^{2}\) and the line \(y=4\).</p>
+    <div class="mini-acc" id="ex1-approach">
+      <button type="button" class="acc-btn" aria-expanded="false">▸ Approach</button>
+      <div class="acc-body"><div class="acc-inner">
+        <div class="approach"><p class="h">Approach</p><p>Treat the region as type I. At a fixed \(x\), write the lower and upper \(y\)-bounds, integrate first in \(y\), and then integrate across the interval of \(x\)-values given by the intersection points.</p></div>
+      </div></div>
+    </div>
+    <div class="mini-acc" id="ex1-sol">
+      <button type="button" class="acc-btn" aria-expanded="false">▸ Solution</button>
+      <div class="acc-body"><div class="acc-inner">
+        <p class="sol-label">Solution</p>
+        <div class="step-btns">
+          <button type="button" class="primary" id="ex1Next">Reveal step by step</button>
+          <button type="button" id="ex1All">Show all steps</button>
+          <button type="button" id="ex1Reset">Reset</button>
+        </div>
+        <div class="step" data-step="1"><p>The curves meet when \(x^{2}=4\), so \(x=\pm 2\). For each \(x\) between \(-2\) and \(2\), a vertical line enters \(R\) at \(y=x^{2}\) and leaves at \(y=4\) (<a href="#figure-5">Figure 5</a>).</p></div>
+        <div class="step" data-step="2"><p>The iterated integral is</p><p class="eq">\[\iint_{R} 6x^{2}y\,dA = \int_{-2}^{2}\int_{x^{2}}^{4} 6x^{2}y\,dy\,dx.\]</p></div>
+        <div class="step" data-step="3"><p>The inner integral treats \(x\) as constant:</p><p class="eq">\[\int_{x^{2}}^{4} 6x^{2}y\,dy = 3x^{2}y^{2}\Big|_{y=x^{2}}^{y=4} = 3x^{2}\bigl(16-x^{4}\bigr) = 48x^{2}-3x^{6}.\]</p></div>
+        <div class="step" data-step="4"><p>The outer integral is even, so</p><p class="eq">\[\int_{-2}^{2}\bigl(48x^{2}-3x^{6}\bigr)\,dx = 2\int_{0}^{2}\bigl(48x^{2}-3x^{6}\bigr)\,dx = 2\Bigl[16x^{3}-\frac{3}{7}x^{7}\Bigr]_{0}^{2}.\]</p></div>
+        <div class="step" data-step="5"><p class="eq">\[= 2\left(16\cdot 8-\frac{3}{7}\cdot 128\right) = 2\left(128-\frac{384}{7}\right) = 2\cdot\frac{512}{7} = \frac{1024}{7}.\]</p>
+        <p>If \(6x^{2}y\) is viewed as a height, the value \(1024/7\) is the volume of the solid in <a href="#figure-6">Figure 6</a>. (The surface touches the \(xy\)-plane along the \(y\)-axis, where \(x=0\).)</p></div>
+      </div></div>
+    </div>
+  </div>
+</article>
+
+<figure class="fig" id="figure-5">
+  <img src="figures/fig05_ex1_region.png" alt="The region R between the parabola y equals x squared and the horizontal line y equals 4, from x equals negative 2 to x equals 2, with a vertical arrow marked x fixed." />
+  <figcaption class="cap"><strong>Figure 5.</strong> The region of Example 1 is type I: for each \(x\) between \(-2\) and \(2\), \(y\) runs from the parabola up to the line \(y=4\).</figcaption>
+</figure>
+<figure class="fig" id="figure-6">
+  <img src="figures/fig06_ex1_volume.png" alt="The solid under the surface z equals 6 x squared y and above the region between y equals x squared and y equals 4." />
+  <figcaption class="cap"><strong>Figure 6.</strong> The graph of \(z=6x^{2}y\) over the region of Example 1. The double integral equals the volume of this solid.</figcaption>
+</figure>
+
+<article class="card qc" id="quick-check-1">
+  <p class="head">Quick Check 1</p>
+  <div class="body">
+    <p>Let \(R\) be the triangular region in the first quadrant bounded by the axes and the line \(x+2y=6\). Write the limits for \(\iint_{R} f(x,y)\,dA\) as an iterated integral in which the first integration is with respect to \(y\).</p>
+    <ul class="choices" data-qc="1">
+      <li><label><input type="radio" name="qc1" value="a"> \(\displaystyle\int_{0}^{6}\int_{0}^{6-x} f(x,y)\,dy\,dx\)</label></li>
+      <li><label><input type="radio" name="qc1" value="b"> \(\displaystyle\int_{0}^{6}\int_{0}^{(6-x)/2} f(x,y)\,dy\,dx\)</label></li>
+      <li><label><input type="radio" name="qc1" value="c"> \(\displaystyle\int_{0}^{3}\int_{0}^{(6-x)/2} f(x,y)\,dy\,dx\)</label></li>
+      <li><label><input type="radio" name="qc1" value="d"> \(\displaystyle\int_{0}^{6}\int_{0}^{3} f(x,y)\,dy\,dx\)</label></li>
+    </ul>
+    <button type="button" class="check-btn" data-check="1" data-answer="b">Check</button>
+    <div class="feedback" id="fb-1"></div>
+  </div>
+</article>
+
+<!-- Change of Perspective nested -->
+<section class="subacc level-3" id="change-of-perspective">
+<button type="button" class="acc-btn" aria-expanded="false"><svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M7 4l8 6-8 6z"/></svg>Change of Perspective</button>
+<div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+
+<p>The same idea applies with the roles of \(x\) and \(y\) reversed. A region is of <button type="button" class="term" id="term-type-ii" data-tip-title="Type II region" data-tip="A region described by \(c\le y\le d\) and \(g(y)\le x\le h(y)\). Horizontal lines meet the boundary at most twice.">type II</button> if it can be described by</p>
+<p class="eq">\[c \le y \le d, \qquad g(y)\le x\le h(y).\]</p>
+<p>Horizontal lines meet the boundary at most twice, and the slices are parallel to the \(xz\)-plane (<a href="#figure-7">Figure 7</a>). Integrating first with respect to \(x\) and then with respect to \(y\) gives</p>
+<p class="eq">\[\iint_{R} f(x,y)\,dA = \int_{c}^{d}\int_{g(y)}^{h(y)} f(x,y)\,dx\,dy.\]</p>
+
+<figure class="fig" id="figure-7">
+  <img src="figures/fig07_typeII.jpg" alt="Two type II regions, each labeled D, lying between a left curve x equals h1 of y and a right curve x equals h2 of y." style="max-width:640px" />
+  <figcaption class="cap"><strong>Figure 7.</strong> Type II regions are described by a left-hand curve and a right-hand curve, with \(y\) running from \(c\) to \(d\). Horizontal slices stay inside the region. <span class="credit">From OpenStax Calculus Volume 3, Figure 5.14, CC BY-NC-SA 4.0. The region is labeled \(D\) and the bounding curves are written \(h_1\) and \(h_2\); those play the same role as \(R\), \(g\), and \(h\) in the discussion here.</span></figcaption>
+</figure>
+
+<div class="box thm" id="term-fubini">
+  <p class="kicker">Theorem 16.2</p>
+  <h3>Double Integrals over Nonrectangular Regions</h3>
+  <p>Let \(f\) be continuous on a bounded region \(R\) in the \(xy\)-plane. (This is the <button type="button" class="term" data-tip-title="Fubini’s theorem" data-tip="If \(f\) is continuous on \(R\), the double integral equals a type I or type II iterated integral, according to how \(R\) is described. The inner limits are functions of the outer variable; you cannot swap numerical limits casually.">Fubini</button>-type statement for a nonrectangular region.)</p>
+  <p>1. If \(R\) is a type I region, \(a\le x\le b\) and \(g(x)\le y\le h(x)\), then</p>
+  <p class="eq">\[\iint_{R} f(x,y)\,dA = \int_{a}^{b}\int_{g(x)}^{h(x)} f(x,y)\,dy\,dx.\]</p>
+  <p>2. If \(R\) is a type II region, \(c\le y\le d\) and \(g(y)\le x\le h(y)\), then</p>
+  <p class="eq">\[\iint_{R} f(x,y)\,dA = \int_{c}^{d}\int_{g(y)}^{h(y)} f(x,y)\,dx\,dy.\]</p>
+</div>
+
+<div class="box note">
+  <p class="kicker">Note</p>
+  <p>The two formulas are not interchangeable by a casual swap of the numerical limits. The inner limits are functions of the outer variable, and the order is recorded in the differential: write \(dA=dy\,dx\) when the first integration is in \(y\), and write \(dA=dx\,dy\) when the first integration is in \(x\).</p>
+</div>
+
+<article class="card" id="example-2">
+  <p class="head">Example 2</p>
+  <div class="body">
+    <h3>Integrating first with respect to \(x\)</h3>
+    <p>Evaluate \(\iint_{R}\bigl(4+\tfrac{1}{y}\bigr)\,dA\), where \(R\) is the region bounded by the lines \(x=y\), \(x=10-y\), and \(y=2\).</p>
+    <div class="mini-acc">
+      <button type="button" class="acc-btn" aria-expanded="false">▸ Approach</button>
+      <div class="acc-body"><div class="acc-inner"><div class="approach"><p class="h">Approach</p><p>Horizontal slices of the region run from one slanted line to the other, so a type II description is natural. Integrate first with respect to \(x\), treating \(y\) as constant, then integrate the resulting function of \(y\) between the horizontal bounds of the region.</p></div></div></div>
+    </div>
+    <div class="mini-acc">
+      <button type="button" class="acc-btn" aria-expanded="false">▸ Solution</button>
+      <div class="acc-body"><div class="acc-inner">
+        <p class="sol-label">Solution</p>
+        <p>The slanted lines meet when \(y=10-y\), so \(y=5\), at the point \((5,5)\). The third side is the horizontal line \(y=2\), which meets \(x=y\) at \((2,2)\) and \(x=10-y\) at \((8,2)\) (<a href="#figure-8">Figure 8</a>). For each \(y\) from \(2\) to \(5\), a horizontal slice runs from \(x=y\) to \(x=10-y\). Thus</p>
+        <p class="eq">\[\iint_{R}\left(4+\frac{1}{y}\right)\,dA = \int_{2}^{5}\int_{y}^{10-y}\left(4+\frac{1}{y}\right)\,dx\,dy.\]</p>
+        <p>The inner antiderivative is immediate:</p>
+        <p class="eq">\[\int_{y}^{10-y}\left(4+\frac{1}{y}\right)\,dx = \left(4+\frac{1}{y}\right)\bigl((10-y)-y\bigr) = \left(4+\frac{1}{y}\right)(10-2y) = 38-8y+\frac{10}{y}.\]</p>
+        <p>The outer integral is</p>
+        <p class="eq">\[\int_{2}^{5}\left(38-8y+\frac{10}{y}\right)\,dy = \Bigl[38y-4y^{2}+10\ln y\Bigr]_{2}^{5}\]</p>
+        <p class="eq">\[= \bigl(190-100+10\ln 5\bigr)-\bigl(76-16+10\ln 2\bigr) = 30+10\ln\frac{5}{2}.\]</p>
+        <p>The corresponding solid is shown in <a href="#figure-9">Figure 9</a>.</p>
+      </div></div>
+    </div>
+  </div>
+</article>
+
+<figure class="fig" id="figure-8">
+  <img src="figures/fig08_ex2_region.png" alt="A triangular region R with vertices at (2,2), (8,2), and (5,5)." />
+  <figcaption class="cap"><strong>Figure 8.</strong> The region of Example 2 is type II: for each \(y\) between 2 and 5, \(x\) runs from the line \(x=y\) to the line \(x=10-y\).</figcaption>
+</figure>
+<figure class="fig" id="figure-9">
+  <img src="figures/fig09_ex2_volume.png" alt="A solid standing above the triangular region of Example 2 and below the surface z equals 4 plus 1 over y." />
+  <figcaption class="cap"><strong>Figure 9.</strong> The graph of \(z=4+\frac{1}{y}\) over the region of Example 2.</figcaption>
+</figure>
+
+<article class="card qc" id="quick-check-2">
+  <p class="head">Quick Check 2</p>
+  <div class="body">
+    <p>Can the integral of Example 2 be written as an iterated integral in which the first integration is with respect to \(y\)? If so, how many iterated integrals are needed?</p>
+    <ul class="choices">
+      <li><label><input type="radio" name="qc2" value="a"> No; a type I description of this region is impossible.</label></li>
+      <li><label><input type="radio" name="qc2" value="b"> Yes, as a single iterated integral.</label></li>
+      <li><label><input type="radio" name="qc2" value="c"> Yes, but two iterated integrals are needed.</label></li>
+      <li><label><input type="radio" name="qc2" value="d"> Only if the integrand is constant.</label></li>
+    </ul>
+    <button type="button" class="check-btn" data-check="2" data-answer="c">Check</button>
+    <div class="feedback" id="fb-2"></div>
+  </div>
+</article>
+
+</div></div></div>
+</section>
+
+</div></div></div>
+</section>
+
+<!-- ===================== Choosing order ===================== -->
+<section class="subacc level-2" id="choosing-order">
+<button type="button" class="acc-btn" aria-expanded="false"><svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M7 4l8 6-8 6z"/></svg>Choosing and Changing the Order of Integration</button>
+<div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+
+<p>Some regions admit both a type I description and a type II description (<a href="#figure-10">Figure 10</a>). In that case either order may be used, and the better choice is often the one that produces simpler limits or an easier antiderivative. When an iterated integral is already written down, it can be helpful to sketch the region from the given limits and then rewrite the same integral in the other order.</p>
+
+<figure class="fig" id="figure-10">
+  <img src="figures/fig10_both_orders.png" alt="Two copies of the region between y equals x squared and y equals square root of x. The left panel has a vertical arrow; the right panel has a horizontal arrow." style="max-width:640px" />
+  <figcaption class="cap"><strong>Figure 10.</strong> The same region described in two ways. (a) Type I: for each fixed \(x\), \(y\) runs from \(x^{2}\) to \(\sqrt{x}\). (b) Type II: for each fixed \(y\), \(x\) runs from \(y^{2}\) to \(\sqrt{y}\).</figcaption>
+</figure>
+
+<article class="card" id="example-3">
+  <p class="head">Example 3</p>
+  <div class="body">
+    <h3>Volume of a tetrahedron</h3>
+    <p>Find the volume of the tetrahedron in the first octant bounded by the coordinate planes and the plane \(z=18-3x-2y\).</p>
+    <div class="mini-acc">
+      <button type="button" class="acc-btn" aria-expanded="false">▸ Approach</button>
+      <div class="acc-body"><div class="acc-inner"><div class="approach"><p class="h">Approach</p><p>The solid is a tetrahedron under a plane in the first octant. Its volume is the double integral of the plane function over the triangular base in the \(xy\)-plane. The intercepts of that triangle give convenient limits in either order.</p></div></div></div>
+    </div>
+    <div class="mini-acc">
+      <button type="button" class="acc-btn" aria-expanded="false">▸ Solution</button>
+      <div class="acc-body"><div class="acc-inner">
+        <p class="sol-label">Solution</p>
+        <p>The plane meets the axes at \((6,0,0)\), \((0,9,0)\), and \((0,0,18)\) (<a href="#figure-11">Figure 11</a>). The base \(R\) in the \(xy\)-plane is the triangle bounded by \(x=0\), \(y=0\), and \(3x+2y=18\) (<a href="#figure-12">Figure 12</a>). As a type I region, \(0\le x\le 6\) and \(0\le y\le (18-3x)/2\). The volume is</p>
+        <p class="eq">\[V = \iint_{R}(18-3x-2y)\,dA = \int_{0}^{6}\int_{0}^{(18-3x)/2}(18-3x-2y)\,dy\,dx.\]</p>
+        <p>The inner integral is</p>
+        <p class="eq">\[\int_{0}^{(18-3x)/2}(18-3x-2y)\,dy = \Bigl[(18-3x)y-y^{2}\Bigr]_{0}^{(18-3x)/2} = \frac{(18-3x)^{2}}{4} = \frac{9}{4}(6-x)^{2}.\]</p>
+        <p>The outer integral is</p>
+        <p class="eq">\[V = \int_{0}^{6}\frac{9}{4}(6-x)^{2}\,dx = \frac{9}{4}\cdot\Bigl[-\frac{1}{3}(6-x)^{3}\Bigr]_{0}^{6} = \frac{9}{4}\cdot\frac{1}{3}\cdot 216 = 162.\]</p>
+        <p>A check is available from the elementary formula for the volume of a tetrahedron, \(V=\tfrac{1}{3}(\text{base area})(\text{height})\). The base is a right triangle of legs \(6\) and \(9\), so its area is \(27\), and the height is the \(z\)-intercept \(18\). Then \(V=\tfrac{1}{3}\cdot 27\cdot 18=162\), in agreement.</p>
+      </div></div>
+    </div>
+  </div>
+</article>
+
+<figure class="fig" id="figure-11">
+  <img src="figures/fig11_ex3_tetra.png" alt="A tetrahedron in the first octant with vertices at the origin, (6,0,0), (0,9,0), and (0,0,18)." />
+  <figcaption class="cap"><strong>Figure 11.</strong> The tetrahedron of Example 3. The plane \(z=18-3x-2y\) cuts the axes at 6, 9, and 18.</figcaption>
+</figure>
+<figure class="fig" id="figure-12">
+  <img src="figures/fig12_ex3_base.png" alt="The triangular region R in the first quadrant bounded by the axes and the line 3x plus 2y equals 18." />
+  <figcaption class="cap"><strong>Figure 12.</strong> The base of the tetrahedron in the \(xy\)-plane is the triangle with intercepts \((6,0)\) and \((0,9)\).</figcaption>
+</figure>
+
+<article class="card" id="example-4">
+  <p class="head">Example 4</p>
+  <div class="body">
+    <h3>Changing the order of integration</h3>
+    <p>Evaluate \(\int_{0}^{1}\int_{\sqrt{y}}^{1} e^{x^{3}}\,dx\,dy\).</p>
+    <div class="mini-acc">
+      <button type="button" class="acc-btn" aria-expanded="false">▸ Approach</button>
+      <div class="acc-body"><div class="acc-inner"><div class="approach"><p class="h">Approach</p><p>The inner antiderivative in the given order is not elementary. Sketch the region, reverse the order of integration so a substitution becomes available, and then evaluate.</p></div></div></div>
+    </div>
+    <div class="mini-acc">
+      <button type="button" class="acc-btn" aria-expanded="false">▸ Solution</button>
+      <div class="acc-body"><div class="acc-inner">
+        <p class="sol-label">Solution</p>
+        <p>The given limits describe the region \(0\le y\le 1\), \(\sqrt{y}\le x\le 1\). Equivalently, \(R\) is bounded by \(x=\sqrt{y}\) (that is, \(y=x^{2}\)), \(x=1\), and \(y=0\) (<a href="#figure-13">Figure 13</a>). As a type I region, \(0\le x\le 1\) and \(0\le y\le x^{2}\). Therefore</p>
+        <p class="eq">\[\int_{0}^{1}\int_{\sqrt{y}}^{1} e^{x^{3}}\,dx\,dy = \int_{0}^{1}\int_{0}^{x^{2}} e^{x^{3}}\,dy\,dx = \int_{0}^{1} x^{2}e^{x^{3}}\,dx.\]</p>
+        <p>The substitution \(u=x^{3}\), \(du=3x^{2}\,dx\), converts the remaining integral into</p>
+        <p class="eq">\[\int_{0}^{1} x^{2}e^{x^{3}}\,dx = \frac{1}{3}\int_{0}^{1} e^{u}\,du = \frac{1}{3}\bigl(e-1\bigr).\]</p>
+        <p>The original inner integral \(\int e^{x^{3}}\,dx\) has no elementary antiderivative, so the change of order is what makes the computation possible.</p>
+      </div></div>
+    </div>
+  </div>
+</article>
+
+<figure class="fig" id="figure-13">
+  <img src="figures/fig13_ex4_region.png" alt="Two copies of the region under y equals x squared, to the left of x equals 1, and above the x-axis." style="max-width:640px" />
+  <figcaption class="cap"><strong>Figure 13.</strong> The region of Example 4. (a) The given order uses horizontal slices from the parabola to \(x=1\). (b) After the change of order, vertical slices run from \(y=0\) up to \(y=x^{2}\).</figcaption>
+</figure>
+
+<article class="card qc" id="quick-check-3">
+  <p class="head">Quick Check 3</p>
+  <div class="body">
+    <p>Rewrite \(\int_{0}^{4}\int_{0}^{\sqrt{x}} f(x,y)\,dy\,dx\) as an iterated integral in which the first integration is with respect to \(x\).</p>
+    <ul class="choices">
+      <li><label><input type="radio" name="qc3" value="a"> \(\displaystyle\int_{0}^{2}\int_{0}^{y^{2}} f(x,y)\,dx\,dy\)</label></li>
+      <li><label><input type="radio" name="qc3" value="b"> \(\displaystyle\int_{0}^{4}\int_{y^{2}}^{2} f(x,y)\,dx\,dy\)</label></li>
+      <li><label><input type="radio" name="qc3" value="c"> \(\displaystyle\int_{0}^{2}\int_{y^{2}}^{4} f(x,y)\,dx\,dy\)</label></li>
+      <li><label><input type="radio" name="qc3" value="d"> \(\displaystyle\int_{0}^{2}\int_{y}^{4} f(x,y)\,dx\,dy\)</label></li>
+    </ul>
+    <button type="button" class="check-btn" data-check="3" data-answer="c">Check</button>
+    <div class="feedback" id="fb-3"></div>
+  </div>
+</article>
+
+</div></div></div>
+</section>
+
+<!-- ===================== Two surfaces ===================== -->
+<section class="subacc level-2" id="two-surfaces">
+<button type="button" class="acc-btn" aria-expanded="false"><svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M7 4l8 6-8 6z"/></svg>Regions Between Two Surfaces</button>
+<div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+
+<p>If two surfaces \(z=f(x,y)\) and \(z=g(x,y)\) satisfy \(f(x,y)\ge g(x,y)\) over a region \(R\) in the \(xy\)-plane, the volume of the solid they enclose is the integral of the difference of the heights (<a href="#figure-14">Figure 14</a>):</p>
+<p class="eq" id="term-two-surfaces">\[V = \iint_{R}\bigl(f(x,y)-g(x,y)\bigr)\,dA.\]</p>
+<p>The region \(R\) is the projection of the curve of intersection onto the \(xy\)-plane, found by solving \(f(x,y)=g(x,y)\).</p>
+
+<figure class="fig" id="figure-14">
+  <img src="figures/fig14_two_surfaces.png" alt="Two surfaces, an upper nearly planar surface z equals f and a lower curved surface z equals g, over a rectangular region R, with a vertical segment between them labeled f minus g." />
+  <figcaption class="cap"><strong>Figure 14.</strong> The volume between \(z=f(x,y)\) and \(z=g(x,y)\) is the double integral over \(R\) of the difference \(f-g\).</figcaption>
+</figure>
+
+<article class="card" id="example-5">
+  <p class="head">Example 5</p>
+  <div class="body">
+    <h3>Volume between a parabolic cylinder and a plane</h3>
+    <p>Find the volume of the solid bounded above by the plane \(z=10-y\), below by the cylindrical surface \(z=1+x^{2}\), and on the side by the plane \(y=0\).</p>
+    <div class="mini-acc">
+      <button type="button" class="acc-btn" aria-expanded="false">▸ Approach</button>
+      <div class="acc-body"><div class="acc-inner"><div class="approach"><p class="h">Approach</p><p>The volume equals the integral of the difference between the upper and lower surfaces, taken over the projection of their curve of intersection. Find that curve, sketch the resulting region, and choose the order of integration that fits it cleanly.</p></div></div></div>
+    </div>
+    <div class="mini-acc">
+      <button type="button" class="acc-btn" aria-expanded="false">▸ Solution</button>
+      <div class="acc-body"><div class="acc-inner">
+        <p class="sol-label">Solution</p>
+        <p>The surfaces meet when \(10-y=1+x^{2}\), or \(y=9-x^{2}\). Together with the wall \(y=0\), this traces the region \(R\) in the \(xy\)-plane bounded by the parabola \(y=9-x^{2}\) and the \(x\)-axis, from \(x=-3\) to \(x=3\) (<a href="#figure-15">Figure 15</a>). On \(R\) one has \(10-y\ge 1+x^{2}\), so</p>
+        <p class="eq">\[V = \iint_{R}\bigl((10-y)-(1+x^{2})\bigr)\,dA = \int_{-3}^{3}\int_{0}^{9-x^{2}}(9-x^{2}-y)\,dy\,dx.\]</p>
+        <p>The inner integral is</p>
+        <p class="eq">\[\int_{0}^{9-x^{2}}(9-x^{2}-y)\,dy = \Bigl[(9-x^{2})y-\frac{1}{2}y^{2}\Bigr]_{0}^{9-x^{2}} = \frac{1}{2}(9-x^{2})^{2}.\]</p>
+        <p>The remaining integrand is even, so</p>
+        <p class="eq">\[V = 2\int_{0}^{3}\frac{1}{2}(9-x^{2})^{2}\,dx = \int_{0}^{3}\bigl(81-18x^{2}+x^{4}\bigr)\,dx = \Bigl[81x-6x^{3}+\frac{1}{5}x^{5}\Bigr]_{0}^{3}\]</p>
+        <p class="eq">\[= 243-162+\frac{243}{5} = 81+\frac{243}{5} = \frac{648}{5}.\]</p>
+        <p>The same conclusion is reached without using evenness, by integrating from \(-3\) to \(3\) directly.</p>
+      </div></div>
+    </div>
+  </div>
+</article>
+
+<figure class="fig" id="figure-15">
+  <img src="figures/fig15_ex5.png" alt="Two-part figure: the solid between z equals 10 minus y and z equals 1 plus x squared, and the projected region R under the parabola y equals 9 minus x squared." style="max-width:680px" />
+  <figcaption class="cap"><strong>Figure 15.</strong> The solid of Example 5 and its projection \(R\). The surfaces meet when \(y=9-x^{2}\), and \(R\) is the region under that parabola and above \(y=0\).</figcaption>
+</figure>
+
+</div></div></div>
+</section>
+
+<!-- ===================== Decomposition ===================== -->
+<section class="subacc level-2" id="decomposition">
+<button type="button" class="acc-btn" aria-expanded="false"><svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M7 4l8 6-8 6z"/></svg>Decomposition of Regions</button>
+<div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+
+<p>Not every useful region is of type I or type II. A region may have a boundary that a vertical or horizontal line meets more than twice, or it may be assembled from simpler pieces that are easier to describe separately. If \(R\) is the union of two nonoverlapping subregions \(R_{1}\) and \(R_{2}\) (overlapping at most along a shared curve of area zero), additivity of the integral gives</p>
+<p class="eq" id="term-decomposition">\[\iint_{R} f(x,y)\,dA = \iint_{R_{1}} f(x,y)\,dA + \iint_{R_{2}} f(x,y)\,dA.\]</p>
+<p>Each piece can then be written as a type I or type II iterated integral (<a href="#figure-16">Figure 16</a>). The same idea extends to any finite number of pieces.</p>
+
+<figure class="fig" id="figure-16">
+  <img src="figures/fig16_decomposition.jpg" alt="A region D that is neither type I nor type II as a single piece, with labeled points." style="max-width:480px" />
+  <figcaption class="cap"><strong>Figure 16.</strong> A region that is neither type I nor type II as a single piece. Splitting it along a convenient line produces subregions that can be described in the usual way. <span class="credit">From OpenStax Calculus Volume 3, Figure 5.19, CC BY-NC-SA 4.0. The region is labeled \(D\).</span></figcaption>
+</figure>
+
+</div></div></div>
+</section>
+
+<!-- ===================== Area ===================== -->
+<section class="subacc level-2" id="area">
+<button type="button" class="acc-btn" aria-expanded="false"><svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M7 4l8 6-8 6z"/></svg>Finding Area by Double Integrals</button>
+<div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+
+<p>The area of a plane region \(R\) is the double integral of the constant function \(1\) over \(R\). One way to see this is to interpret \(\iint_{R} 1\,dA\) as the volume of a solid of height \(1\) standing on \(R\) (<a href="#figure-17">Figure 17</a>); that volume equals the area of the base.</p>
+
+<figure class="fig" id="figure-17">
+  <img src="figures/fig17_area.png" alt="A solid of constant height z equals 1 standing above a curved region R in the xy-plane." />
+  <figcaption class="cap"><strong>Figure 17.</strong> The double integral of 1 over \(R\) equals the volume of a solid of height 1 over \(R\), which is the area of \(R\).</figcaption>
+</figure>
+
+<div class="box imp" id="term-area">
+  <p class="kicker">Important</p>
+  <p>The area of a bounded region \(R\) in the plane is</p>
+  <p class="eq">\[A = \iint_{R} 1\,dA.\]</p>
+  <p>If \(R\) is of type I, this is \(A=\int_{a}^{b}\int_{g(x)}^{h(x)} 1\,dy\,dx=\int_{a}^{b}\bigl(h(x)-g(x)\bigr)\,dx\); if \(R\) is of type II, the corresponding formula is \(A=\int_{c}^{d}\bigl(h(y)-g(y)\bigr)\,dy\).</p>
+</div>
+
+<div class="box note">
+  <p class="kicker">Note</p>
+  <p>After the inner integral is evaluated, both formulas reduce to the familiar single-integral expressions for the area between two curves. The double-integral viewpoint is useful mainly because the same setup applies, without change, when the integrand is no longer \(1\).</p>
+</div>
+
+<article class="card" id="example-6">
+  <p class="head">Example 6</p>
+  <div class="body">
+    <h3>Area of a region that must be split</h3>
+    <p>Find the area of the region \(R\) bounded by the parabola \(y=x^{2}\) and the lines \(y=2x+8\) and \(y=8-2x\).</p>
+    <div class="mini-acc">
+      <button type="button" class="acc-btn" aria-expanded="false">▸ Approach</button>
+      <div class="acc-body"><div class="acc-inner"><div class="approach"><p class="h">Approach</p><p>The region is bounded by a parabola and two lines that meet on the \(y\)-axis. Split the region along that axis, write a type I integral on each piece, and add the two areas.</p></div></div></div>
+    </div>
+    <div class="mini-acc">
+      <button type="button" class="acc-btn" aria-expanded="false">▸ Solution</button>
+      <div class="acc-body"><div class="acc-inner">
+        <p class="sol-label">Solution</p>
+        <p>The line \(y=2x+8\) meets the parabola when \(x^{2}=2x+8\), or \(x^{2}-2x-8=0\), so \((x-4)(x+2)=0\). The relevant intersection in the figure is \((-2,4)\). Likewise, \(y=8-2x\) meets the parabola at \((2,4)\). The two lines meet when \(2x+8=8-2x\), so \(x=0\) and \(y=8\) (<a href="#figure-18">Figure 18</a>). A single type I description is impossible, because the upper boundary changes from \(y=2x+8\) to \(y=8-2x\) at the \(y\)-axis. Split \(R\) into \(R_{1}\) (where \(-2\le x\le 0\)) and \(R_{2}\) (where \(0\le x\le 2\)).</p>
+        <p class="eq">\[A = \iint_{R} 1\,dA = \int_{-2}^{0}\int_{x^{2}}^{2x+8}\,dy\,dx + \int_{0}^{2}\int_{x^{2}}^{8-2x}\,dy\,dx\]</p>
+        <p class="eq">\[= \int_{-2}^{0}\bigl(2x+8-x^{2}\bigr)\,dx + \int_{0}^{2}\bigl(8-2x-x^{2}\bigr)\,dx\]</p>
+        <p class="eq">\[= \Bigl[x^{2}+8x-\frac{1}{3}x^{3}\Bigr]_{-2}^{0} + \Bigl[8x-x^{2}-\frac{1}{3}x^{3}\Bigr]_{0}^{2}\]</p>
+        <p class="eq">\[= -\Bigl(4-16+\frac{8}{3}\Bigr) + \Bigl(16-4-\frac{8}{3}\Bigr) = 12-\frac{8}{3}+12-\frac{8}{3} = 24-\frac{16}{3} = \frac{56}{3}.\]</p>
+      </div></div>
+    </div>
+  </div>
+</article>
+
+<figure class="fig" id="figure-18">
+  <img src="figures/fig18_ex6_region.png" alt="A region bounded below by the parabola y equals x squared and above by the lines y equals 2x plus 8 and y equals 8 minus 2x, split into R1 and R2." />
+  <figcaption class="cap"><strong>Figure 18.</strong> The region of Example 6 splits naturally along the \(y\)-axis into a left piece \(R_1\) and a right piece \(R_2\), each of which is type I.</figcaption>
+</figure>
+
+<article class="card qc" id="quick-check-4">
+  <p class="head">Quick Check 4</p>
+  <div class="body">
+    <p>Let \(R\) be the triangle with vertices \((-2,0)\), \((3,0)\), and \((0,2)\). If the first integration is with respect to \(x\), can \(\iint_{R} f\,dA\) be written as a single iterated integral? What if the first integration is with respect to \(y\)?</p>
+    <ul class="choices">
+      <li><label><input type="radio" name="qc4" value="a"> Yes in both orders, with no splitting.</label></li>
+      <li><label><input type="radio" name="qc4" value="b"> Yes first with respect to \(x\); two integrals first with respect to \(y\).</label></li>
+      <li><label><input type="radio" name="qc4" value="c"> Two integrals first with respect to \(x\); yes first with respect to \(y\).</label></li>
+      <li><label><input type="radio" name="qc4" value="d"> Two iterated integrals are needed in both orders.</label></li>
+    </ul>
+    <button type="button" class="check-btn" data-check="4" data-answer="b">Check</button>
+    <div class="feedback" id="fb-4"></div>
+  </div>
+</article>
+
+</div></div></div>
+</section>
+
+<div class="attr" id="attribution">
+  <h2>Attribution and license</h2>
+  <p>The explanatory text, worked examples, and original figures on this page were written for this draft. They are not a quotation or reproduction of the Pearson textbook.</p>
+  <p>Figures 3, 7, and 16, and any wording reused from the corresponding discussion, are from <em>Calculus Volume 3</em> by Gilbert Strang (Massachusetts Institute of Technology) and Edwin “Jed” Herman (University of Wisconsin-Stevens Point), published by OpenStax, Rice University. Original section: <a href="https://openstax.org/books/calculus-volume-3/pages/5-2-double-integrals-over-general-regions">https://openstax.org/books/calculus-volume-3/pages/5-2-double-integrals-over-general-regions</a>. Textbook content produced by OpenStax is licensed under a <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)</a>. Access for free at <a href="https://openstax.org">openstax.org</a>.</p>
+  <p>The section and subsection headings, the order of topics, and the kinds of examples follow, as a structural reference only, Briggs, Cochran, Gillett, and Schulz, <em>Calculus: Early Transcendentals</em>, 3rd ed., §16.2 Double Integrals over General Regions (Pearson, 2019). That book is copyrighted; its prose, worked numbers, and figures are not reproduced here. The section exercises were omitted.</p>
+</div>
+
+</div>
+</main>
+</div>
+
+<script>
+(function () {
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+  const toast = (msg) => {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+  };
+  const typeset = (el) => {
+    if (window.MathJax && MathJax.typesetPromise) {
+      return MathJax.typesetPromise(el ? [el] : undefined).catch(() => {});
+    }
+    return Promise.resolve();
+  };
+
+  /* theme + font size */
+  const root = document.documentElement;
+  const savedTheme = localStorage.getItem("c16theme");
+  if (savedTheme) root.setAttribute("data-theme", savedTheme);
+  else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+    root.setAttribute("data-theme", "dark");
+  }
+  const savedFs = localStorage.getItem("c16fs");
+  if (savedFs) root.style.setProperty("--fs", savedFs);
+  $("#themeBtn").addEventListener("click", () => {
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    localStorage.setItem("c16theme", next);
+  });
+  const clampFs = (px) => Math.min(22, Math.max(15, px));
+  const bumpFs = (d) => {
+    const cur = parseFloat(getComputedStyle(root).getPropertyValue("--fs")) || 18;
+    const next = clampFs(cur + d) + "px";
+    root.style.setProperty("--fs", next);
+    localStorage.setItem("c16fs", next);
+  };
+  $("#fsUp").addEventListener("click", () => bumpFs(1));
+  $("#fsDown").addEventListener("click", () => bumpFs(-1));
+
+  /* dummy prev/next */
+  $("#prevLink").addEventListener("click", (e) => {
+    e.preventDefault();
+    toast("This is a standalone mock — Previous would go to §16.1.");
+  });
+  $("#nextLink").addEventListener("click", (e) => {
+    e.preventDefault();
+    toast("This is a standalone mock — Next would go to §16.3.");
+  });
+
+  /* contents dropdown */
+  const wrap = $("#contentsWrap");
+  $("#contentsBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = wrap.classList.toggle("open");
+    $("#contentsBtn").setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  document.addEventListener("click", (e) => {
+    if (!wrap.contains(e.target)) {
+      wrap.classList.remove("open");
+      $("#contentsBtn").setAttribute("aria-expanded", "false");
+    }
+  });
+
+  /* progress */
+  const bar = $("#progressBar");
+  const onScroll = () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    const p = max > 0 ? (h.scrollTop / max) * 100 : 0;
+    bar.style.width = p + "%";
+  };
+  document.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* left TOC mobile + highlight */
+  const toc = $("#toc");
+  const backdrop = $("#backdrop");
+  const closeOverlays = () => {
+    toc.classList.remove("open");
+    closeDrawer();
+  };
+  $("#tocToggle") && $("#tocToggle").addEventListener("click", () => {
+    const open = toc.classList.toggle("open");
+    if (open) { closeDrawer(false); backdrop.classList.add("show"); }
+    else if (!$("#drawer").classList.contains("open")) backdrop.classList.remove("show");
+  });
+  const sections = $$(".subacc.level-2, .subacc.level-3, #live-figure");
+  const tocLinks = $$("#toc a");
+  const io = new IntersectionObserver((entries) => {
+    const vis = entries.filter(e => e.isIntersecting).sort((a,b) => b.intersectionRatio - a.intersectionRatio)[0];
+    if (!vis) return;
+    const id = vis.target.id;
+    tocLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + id));
+  }, { rootMargin: "-20% 0px -65% 0px", threshold: [0, 0.2, 0.6] });
+  sections.forEach(s => io.observe(s));
+
+  /* accordions */
+  function setOpen(acc, open) {
+    acc.classList.toggle("is-open", open);
+    const btn = acc.querySelector(":scope > .acc-btn");
+    if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  $$(".subacc, .mini-acc").forEach(acc => {
+    const btn = acc.querySelector(":scope > .acc-btn");
+    if (!btn) return;
+    btn.addEventListener("click", () => setOpen(acc, !acc.classList.contains("is-open")));
+  });
+  $("#expandAll").addEventListener("click", () => $$(".subacc").forEach(a => setOpen(a, true)));
+  $("#collapseAll").addEventListener("click", () => $$(".subacc").forEach(a => setOpen(a, false)));
+
+  function openAncestors(el) {
+    let n = el;
+    while (n && n !== document.body) {
+      if (n.classList && (n.classList.contains("subacc") || n.classList.contains("mini-acc"))) setOpen(n, true);
+      n = n.parentElement;
+    }
+  }
+
+  /* in-page hash links: open parent accordion first */
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const id = a.getAttribute("href").slice(1);
+    if (!id) return;
+    const target = document.getElementById(id);
+    if (!target) return;
+    e.preventDefault();
+    wrap.classList.remove("open");
+    toc.classList.remove("open");
+    if (!$("#drawer").classList.contains("open")) backdrop.classList.remove("show");
+    openAncestors(target);
+    requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth", block: "start" }));
+  });
+
+  /* drawer */
+  const drawer = $("#drawer");
+  function openDrawer() {
+    drawer.hidden = false;
+    requestAnimationFrame(() => drawer.classList.add("open"));
+    backdrop.classList.add("show");
+    $("#drawerTab").setAttribute("aria-expanded", "true");
+    typeset(drawer);
+  }
+  function closeDrawer(hideBackdrop=true) {
+    drawer.classList.remove("open");
+    $("#drawerTab").setAttribute("aria-expanded", "false");
+    if (hideBackdrop) backdrop.classList.remove("show");
+    setTimeout(() => { if (!drawer.classList.contains("open")) drawer.hidden = true; }, 320);
+  }
+  $("#drawerTab").addEventListener("click", () => {
+    if (drawer.classList.contains("open")) closeDrawer();
+    else { toc.classList.remove("open"); openDrawer(); }
+  });
+  $("#drawerClose").addEventListener("click", () => closeDrawer());
+  backdrop.addEventListener("click", closeOverlays);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { closeTooltip(); closeOverlays(); wrap.classList.remove("open"); }
+  });
+  $$(".glos").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const sel = btn.getAttribute("data-jump");
+      const target = sel && document.querySelector(sel);
+      if (!target) return;
+      closeDrawer();
+      openAncestors(target);
+      setTimeout(() => {
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        target.classList.add("term-flash");
+        setTimeout(() => target.classList.remove("term-flash"), 1600);
+      }, 200);
+    });
+  });
+
+  /* tooltips: hover + tap, one at a time, MathJax inside */
+  const tip = $("#tooltip");
+  let tipAnchor = null;
+  function closeTooltip() {
+    tip.classList.remove("show");
+    tip.innerHTML = "";
+    tipAnchor = null;
+  }
+  function placeTip(anchor) {
+    const r = anchor.getBoundingClientRect();
+    tip.style.left = "0px"; tip.style.top = "0px";
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = r.left + window.scrollX + r.width / 2 - tw / 2;
+    let top = r.bottom + window.scrollY + 8;
+    left = Math.max(8 + window.scrollX, Math.min(left, window.scrollX + document.documentElement.clientWidth - tw - 8));
+    if (r.bottom + th + 16 > window.innerHeight && r.top > th + 16) {
+      top = r.top + window.scrollY - th - 8;
+    }
+    tip.style.left = left + "px";
+    tip.style.top = top + "px";
+  }
+  function openTooltip(anchor) {
+    if (tipAnchor === anchor && tip.classList.contains("show")) { closeTooltip(); return; }
+    tipAnchor = anchor;
+    const title = anchor.getAttribute("data-tip-title") || "Term";
+    const body = anchor.getAttribute("data-tip") || "";
+    tip.innerHTML = '<button type="button" class="close" aria-label="Close">×</button><div class="tip-title"></div><div class="tip-body"></div>';
+    tip.querySelector(".tip-title").textContent = title;
+    tip.querySelector(".tip-body").innerHTML = body;
+    tip.querySelector(".close").addEventListener("click", (e) => { e.stopPropagation(); closeTooltip(); });
+    tip.classList.add("show");
+    placeTip(anchor);
+    typeset(tip).then(() => placeTip(anchor));
+  }
+  $$(".term").forEach(btn => {
+    btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openTooltip(btn); });
+    btn.addEventListener("mouseenter", () => {
+      if (window.matchMedia("(hover: hover)").matches) openTooltip(btn);
+    });
+    btn.addEventListener("mouseleave", (e) => {
+      if (!window.matchMedia("(hover: hover)").matches) return;
+      const to = e.relatedTarget;
+      if (to && (tip === to || tip.contains(to))) return;
+      closeTooltip();
+    });
+    btn.addEventListener("focus", () => openTooltip(btn));
+  });
+  tip.addEventListener("mouseleave", closeTooltip);
+  document.addEventListener("click", (e) => {
+    if (tip.classList.contains("show") && !tip.contains(e.target) && !e.target.closest(".term")) closeTooltip();
+  });
+  document.addEventListener("scroll", () => { if (tipAnchor) placeTip(tipAnchor); }, { passive: true });
+
+  /* step-by-step Example 1 */
+  let stepN = 0;
+  const steps = $$("#ex1-sol .step");
+  const showSteps = (n) => {
+    stepN = n;
+    steps.forEach((s, i) => s.classList.toggle("shown", i < n));
+    const btn = $("#ex1Next");
+    if (n >= steps.length) btn.textContent = "All steps revealed";
+    else btn.textContent = n === 0 ? "Reveal step by step" : "Reveal next step";
+    typeset($("#ex1-sol"));
+  };
+  $("#ex1Next").addEventListener("click", () => {
+    openAncestors($("#ex1-sol"));
+    setOpen($("#ex1-sol"), true);
+    if (stepN < steps.length) showSteps(stepN + 1);
+  });
+  $("#ex1All").addEventListener("click", () => {
+    openAncestors($("#ex1-sol"));
+    setOpen($("#ex1-sol"), true);
+    showSteps(steps.length);
+  });
+  $("#ex1Reset").addEventListener("click", () => showSteps(0));
+
+  /* Quick Checks */
+  const explanations = {
+    1: {
+      b: "Correct. The line meets the \(x\)-axis at \((6,0)\) and the \(y\)-axis at \((0,3)\). For \(0\le x\le 6\), a vertical slice runs from \(y=0\) up to \(y=(6-x)/2\).",
+      a: "Not quite. The upper bound \(y=6-x\) would be the line \(x+y=6\), not \(x+2y=6\).",
+      c: "Not quite. The outer limit on \(x\) should run all the way to the \(x\)-intercept \(6\), not to \(3\).",
+      d: "Not quite. The upper \(y\)-bound is not constant; it follows the line \(y=(6-x)/2\)."
+    },
+    2: {
+      c: "Correct. A vertical line through the vertex \((5,5)\) splits \(R\) into a left part \(2\le x\le 5\), \(2\le y\le x\), and a right part \(5\le x\le 8\), \(2\le y\le 10-x\). The type II setup of Example 2 is more economical.",
+      a: "The region can be described as type I, but the upper boundary changes at \(x=5\), so you need two integrals.",
+      b: "A single type I integral is not enough, because the upper curve switches from \(y=x\) to \(y=10-x\) at the vertex.",
+      d: "The shape of \(R\), not the integrand, decides how many pieces you need."
+    },
+    3: {
+      c: "Correct. The given limits describe \(0\le x\le 4\) and \(0\le y\le\sqrt{x}\), or equivalently \(y^{2}\le x\le 4\) with \(0\le y\le 2\).",
+      a: "Those limits would describe the region under the parabola and to the left of \(x=y^{2}\), which is the complement inside the first quadrant strip.",
+      b: "The outer limit on \(y\) should only run to \(2\), and the inner lower bound is \(x=y^{2}\), not a fixed \(x=2\).",
+      d: "The left edge is the parabola \(x=y^{2}\), not the line \(x=y\)."
+    },
+    4: {
+      b: "Correct. For \(0\le y\le 2\), a horizontal slice runs from \(x=y-2\) to \(x=3-\\tfrac{3}{2}y\), so one integral suffices first in \(x\). Vertical slices meet two different upper boundaries, so first in \(y\) requires two integrals.",
+      a: "First in \(y\) needs a split at the \(y\)-axis, because the left and right sides of the triangle are different lines.",
+      c: "The other way around: first in \(x\) is a single integral; first in \(y\) needs two.",
+      d: "First with respect to \(x\) can be written as a single iterated integral."
+    }
+  };
+  $$(".check-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const n = btn.getAttribute("data-check");
+      const ans = btn.getAttribute("data-answer");
+      const picked = document.querySelector('input[name="qc'+n+'"]:checked');
+      const box = $("#fb-"+n);
+      if (!picked) {
+        box.className = "feedback bad";
+        box.textContent = "Select an option first.";
+        return;
+      }
+      const ok = picked.value === ans;
+      box.className = "feedback " + (ok ? "ok" : "bad");
+      box.innerHTML = explanations[n][picked.value];
+      typeset(box);
+    });
+  });
+
+  /* interactive type I figure */
+  const canvas = $("#typeICanvas");
+  const ctx = canvas.getContext("2d");
+  const sH = $("#sH"), sK = $("#sK"), sA = $("#sA"), sX = $("#sX");
+  const vals = { H: $("#vH"), K: $("#vK"), A: $("#vA"), X: $("#vX") };
+  const readout = $("#typeIReadout");
+  const W = canvas.width, Hgt = canvas.height;
+  const padL = 48, padR = 20, padT = 24, padB = 42;
+  let xMin = -3.4, xMax = 3.4, yMin = -4, yMax = 90;
+  function themeColors() {
+    const dark = root.getAttribute("data-theme") === "dark";
+    return dark
+      ? { bg: "#1b1e24", axis: "#eeeae3", grid: "#343843", fill: "rgba(126,183,220,0.35)", edge: "#7eb7dc", slice: "#e08a8a", text: "#eeeae3" }
+      : { bg: "#fffcf7", axis: "#1c1b19", grid: "#ddd6c8", fill: "rgba(11,92,142,0.22)", edge: "#0b5c8e", slice: "#c0392b", text: "#1c1b19" };
+  }
+  const X = x => padL + (x - xMin) / (xMax - xMin) * (W - padL - padR);
+  const Y = y => padT + (1 - (y - yMin) / (yMax - yMin)) * (Hgt - padT - padB);
+  const invX = px => xMin + (px - padL) / (W - padL - padR) * (xMax - xMin);
+  function params() {
+    const H = Number(sH.value);
+    const k = Number(sK.value) / 10; // 0.2 to 2.0
+    const a = Number(sA.value) / 10; // 1.0 to 2.8
+    let xv = Number(sX.value) / 10;
+    // keep slice inside [-a,a] by clamping the displayed value
+    if (xv > a) { xv = a; sX.value = Math.round(a * 10); }
+    if (xv < -a) { xv = -a; sX.value = Math.round(-a * 10); }
+    return { H, k, a, xv };
+  }
+  function areaOf(H, k, a) {
+    // ∫_{-a}^{a} (H - k x^2) dx = 2Ha - 2k a^3 / 3, provided H >= k a^2
+    const clearance = H - k * a * a;
+    const area = 2 * H * a - (2 * k * a * a * a) / 3;
+    return { area, clearance };
+  }
+  function draw() {
+    const { H, k, a, xv } = params();
+    const c = themeColors();
+    xMax = Math.max(3.0, a * 1.45);
+    xMin = -xMax;
+    yMax = Math.max(H * 1.18, k * a * a * 1.25 + 8);
+    yMin = -yMax * 0.08;
+    ctx.clearRect(0, 0, W, Hgt);
+    ctx.fillStyle = c.bg;
+    ctx.fillRect(0, 0, W, Hgt);
+    // axes
+    ctx.strokeStyle = c.axis; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(X(xMin), Y(0)); ctx.lineTo(X(xMax), Y(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(0), Y(yMin)); ctx.lineTo(X(0), Y(yMax)); ctx.stroke();
+    ctx.fillStyle = c.text; ctx.font = "16px 'Times New Roman', Times, serif";
+    ctx.fillText("x", X(xMax) - 14, Y(0) + 18);
+    ctx.fillText("y", X(0) + 8, Y(yMax) + 12);
+    // region
+    ctx.beginPath();
+    const steps = 80;
+    for (let i = 0; i <= steps; i++) {
+      const x = -a + (2 * a) * i / steps;
+      const y = k * x * x;
+      if (i === 0) ctx.moveTo(X(x), Y(y));
+      else ctx.lineTo(X(x), Y(y));
+    }
+    ctx.lineTo(X(a), Y(H));
+    ctx.lineTo(X(-a), Y(H));
+    ctx.closePath();
+    ctx.fillStyle = c.fill; ctx.fill();
+    ctx.strokeStyle = c.edge; ctx.lineWidth = 2; ctx.stroke();
+    // top line label
+    ctx.fillStyle = c.edge;
+    ctx.fillText("y = H", X(a) + 6, Y(H) - 6);
+    ctx.fillText("y = kx²", X(a * 0.62) + 6, Y(k * (a * 0.62) * (a * 0.62)) + 16);
+    // points (±a, H)
+    ctx.beginPath(); ctx.arc(X(-a), Y(H), 3.5, 0, 6.28); ctx.arc(X(a), Y(H), 3.5, 0, 6.28); ctx.fill();
+    // slice
+    const yLow = k * xv * xv, yHigh = H;
+    ctx.strokeStyle = c.slice; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(X(xv), Y(yLow)); ctx.lineTo(X(xv), Y(yHigh)); ctx.stroke();
+    // caps
+    const cap = 5;
+    ctx.beginPath();
+    ctx.moveTo(X(xv) - 4, Y(yLow) - 0); ctx.lineTo(X(xv) + 4, Y(yLow));
+    ctx.moveTo(X(xv) - 4, Y(yHigh)); ctx.lineTo(X(xv) + 4, Y(yHigh));
+    ctx.stroke();
+    ctx.fillStyle = c.slice;
+    ctx.fillText("x fixed", X(xv) + 8, Y((yLow + yHigh) / 2));
+    // readout
+    const { area, clearance } = areaOf(H, k, a);
+    vals.H.textContent = H.toFixed(1);
+    vals.K.textContent = k.toFixed(1);
+    vals.A.textContent = a.toFixed(1);
+    vals.X.textContent = xv.toFixed(1);
+    const ok = clearance >= -1e-9;
+    readout.innerHTML =
+      "<p>Region: \\(-a\\le x\\le a\\), \\(kx^{2}\\le y\\le H\\) with \\(a=" + a.toFixed(1) +
+      "\\), \\(k=" + k.toFixed(1) + "\\), \\(H=" + H.toFixed(1) + "\\).</p>" +
+      (ok
+        ? "<p>Area \\(A=\\iint_R 1\\,dA=2Ha-\\frac{2}{3}ka^{3}\\).</p><p style=\"font-size:1.15rem;margin:0.15rem 0 0.4rem\"><strong>" + area.toFixed(2) + "</strong></p>" +
+          "<p>Slice at \\(x=" + xv.toFixed(1) + "\\): height \\(H-kx^{2}=" + (H - k*xv*xv).toFixed(2) + "\\).</p>"
+        : "<p style=\"color:var(--bad)\">The line \\(y=H\\) now sits below the parabola at \\(x=\\pm a\\). Raise \\(H\\) or lower \\(k\\) or \\(a\\) so the region stays type I and nonempty.</p>");
+    typeset(readout);
+  }
+  ["input", "change"].forEach(ev => {
+    [sH, sK, sA, sX].forEach(el => el.addEventListener(ev, draw));
+  });
+  // drag slice on canvas
+  let dragging = false;
+  const setSliceFromEvent = (e) => {
+    const r = canvas.getBoundingClientRect();
+    const scale = canvas.width / r.width;
+    const px = (e.clientX - r.left) * scale;
+    const { a } = params();
+    let x = invX(px);
+    x = Math.max(-a, Math.min(a, x));
+    sX.value = Math.round(x * 10);
+    draw();
+  };
+  canvas.addEventListener("pointerdown", (e) => { dragging = true; canvas.setPointerCapture(e.pointerId); setSliceFromEvent(e); });
+  canvas.addEventListener("pointermove", (e) => { if (dragging) setSliceFromEvent(e); });
+  canvas.addEventListener("pointerup", () => { dragging = false; });
+  canvas.addEventListener("pointercancel", () => { dragging = false; });
+  $("#themeBtn").addEventListener("click", () => setTimeout(draw, 0));
+  // initial draw after layout
+  if (document.readyState === "complete") draw();
+  else window.addEventListener("load", draw);
+  if (window.MathJax && MathJax.startup && MathJax.startup.promise) {
+    MathJax.startup.promise.then(draw);
+  }
+
+  // flash style
+  const style = document.createElement("style");
+  style.textContent = ".term-flash, .term.term-flash { outline: 2px solid var(--accent); background: var(--accent-soft); border-radius: 3px; }";
+  document.head.appendChild(style);
+})();
+</script>
+</body>
+</html>
