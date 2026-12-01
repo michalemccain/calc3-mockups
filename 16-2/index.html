@@ -1569,6 +1569,17 @@ window.MathJax = {
     const target0 = new THREE.Vector3(1.75, 1.25, 0.50);
     const INIT = { theta: -60 * Math.PI / 180, phi: 22 * Math.PI / 180, radius: 9.0 };
     const state = { theta: INIT.theta, phi: INIT.phi, radius: INIT.radius };
+    const SENS = 0.008;
+    const PHI_MIN = 0.08, PHI_MAX = Math.PI / 2 - 0.04;
+    const SPIN_EPS = 0.025;
+    let omegaTheta = 0, omegaPhi = 0, lastLoop = 0;
+    const samples = [];
+    function clampPhi(p) { return Math.max(PHI_MIN, Math.min(PHI_MAX, p)); }
+    function stopSpin() {
+      omegaTheta = 0;
+      omegaPhi = 0;
+      samples.length = 0;
+    }
     function applyCamera() {
       const ct = Math.cos(state.theta), st = Math.sin(state.theta);
       const cp = Math.cos(state.phi), sp = Math.sin(state.phi);
@@ -1580,6 +1591,7 @@ window.MathJax = {
       camera.lookAt(target0);
     }
     function resetView() {
+      stopSpin();
       state.theta = INIT.theta;
       state.phi = INIT.phi;
       state.radius = INIT.radius;
@@ -1629,13 +1641,35 @@ window.MathJax = {
     resize();
 
     // pointer orbit: one-finger / mouse drag rotates; wheel zooms; pinch zooms
+    // Horizontal is grab-style: drag right moves the front of the solid to the right.
     const canvas = renderer.domElement;
     canvas.style.touchAction = "none";
     const pointers = new Map();
     let lastX = 0, lastY = 0, pinch0 = 0, radius0 = 0, dragging = false;
 
+    function recordSample() {
+      const now = performance.now();
+      samples.push({ t: now, theta: state.theta, phi: state.phi });
+      const cutoff = now - 80;
+      while (samples.length && samples[0].t < cutoff) samples.shift();
+    }
+    function launchSpin() {
+      omegaTheta = 0;
+      omegaPhi = 0;
+      if (samples.length >= 2) {
+        const a = samples[0], b = samples[samples.length - 1];
+        const dt = b.t - a.t;
+        if (dt >= 8) {
+          omegaTheta = (b.theta - a.theta) / (dt / 1000);
+          omegaPhi = (b.phi - a.phi) / (dt / 1000);
+        }
+      }
+      samples.length = 0;
+    }
+
     canvas.addEventListener("pointerdown", (e) => {
       canvas.setPointerCapture(e.pointerId);
+      stopSpin();
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       lastX = e.clientX; lastY = e.clientY;
       dragging = pointers.size === 1;
@@ -1644,6 +1678,9 @@ window.MathJax = {
         pinch0 = Math.hypot(a.x - b.x, a.y - b.y) || 1;
         radius0 = state.radius;
         dragging = false;
+        samples.length = 0;
+      } else {
+        recordSample();
       }
       host.classList.add("is-drag");
       e.preventDefault();
@@ -1662,21 +1699,30 @@ window.MathJax = {
       if (!dragging) return;
       const dx = e.clientX - lastX, dy = e.clientY - lastY;
       lastX = e.clientX; lastY = e.clientY;
-      state.theta += dx * 0.008;
-      state.phi = Math.max(0.08, Math.min(Math.PI / 2 - 0.04, state.phi + dy * 0.008));
+      state.theta -= dx * SENS;
+      state.phi = clampPhi(state.phi + dy * SENS);
+      recordSample();
       applyCamera();
       e.preventDefault();
     });
-    function endPtr(e) {
+    function endPtr(e, toss) {
+      const wasDragging = dragging && pointers.size === 1;
       pointers.delete(e.pointerId);
-      if (pointers.size === 0) { dragging = false; host.classList.remove("is-drag"); }
+      if (pointers.size === 0) {
+        dragging = false;
+        host.classList.remove("is-drag");
+        if (toss && wasDragging) launchSpin();
+        else stopSpin();
+      }
       if (pointers.size === 1) {
         const only = [...pointers.values()][0];
-        lastX = only.x; lastY = only.y; dragging = true;
+        lastX = only.x; lastY = only.y;
+        dragging = true;
+        samples.length = 0;
       }
     }
-    canvas.addEventListener("pointerup", endPtr);
-    canvas.addEventListener("pointercancel", endPtr);
+    canvas.addEventListener("pointerup", (e) => endPtr(e, true));
+    canvas.addEventListener("pointercancel", (e) => endPtr(e, false));
     canvas.addEventListener("wheel", (e) => {
       e.preventDefault();
       const f = e.deltaY > 0 ? 1.08 : 0.92;
@@ -1687,15 +1733,40 @@ window.MathJax = {
     if (resetBtn) resetBtn.addEventListener("click", resetView);
 
     let raf = 0;
-    function loop() {
+    lastLoop = performance.now();
+    function loop(now) {
       raf = requestAnimationFrame(loop);
+      const dt = Math.min(64, Math.max(0, (now || performance.now()) - lastLoop));
+      lastLoop = now || performance.now();
+      if (!dragging && (Math.abs(omegaTheta) > SPIN_EPS || Math.abs(omegaPhi) > SPIN_EPS)) {
+        const decay = Math.pow(0.95, dt * 60 / 1000);
+        state.theta += omegaTheta * (dt / 1000);
+        state.phi = clampPhi(state.phi + omegaPhi * (dt / 1000));
+        omegaTheta *= decay;
+        omegaPhi *= decay;
+        if (Math.abs(omegaTheta) <= SPIN_EPS) omegaTheta = 0;
+        if (Math.abs(omegaPhi) <= SPIN_EPS) omegaPhi = 0;
+        // if phi hits a stop, kill that component
+        if (state.phi === PHI_MIN || state.phi === PHI_MAX) omegaPhi = 0;
+        applyCamera();
+      } else if (!dragging) {
+        omegaTheta = 0;
+        omegaPhi = 0;
+      }
       if (host.clientWidth >= 8 && host.clientHeight >= 8) renderer.render(scene, camera);
     }
     loop();
 
     window.__fig17 = {
-      camera, state, target: target0, INIT, reset: resetView, renderer, scene,
-      getView() { return { theta: state.theta, phi: state.phi, radius: state.radius, pos: camera.position.toArray() }; }
+      camera, state, target: target0, INIT, reset: resetView, stopSpin, renderer, scene,
+      getView() {
+        return {
+          theta: state.theta, phi: state.phi, radius: state.radius,
+          pos: camera.position.toArray(),
+          omegaTheta, omegaPhi,
+          spinning: !dragging && (Math.abs(omegaTheta) > SPIN_EPS || Math.abs(omegaPhi) > SPIN_EPS)
+        };
+      }
     };
   }
 })();
