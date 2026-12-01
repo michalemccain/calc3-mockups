@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>16.2 Double Integrals over General Regions — interactive mockup</title>
 <style>
 
@@ -33,8 +33,6 @@
   --ex-bar: #8a8a8a;
   --qc-bg: #fff6e3;
   --qc-bar: #b26a00;
-  --ask-bg: #e8f4fb;
-  --ask-bar: #0b5c8e;
   --ok: #1b7a45;
   --ok-bg: #e7f6ec;
   --bad: #9b2c2c;
@@ -43,10 +41,15 @@
   --radius: 10px;
   --nav-h: 56px;
   --toc-w: 230px;
-  --measure: 42rem;
+  --measure: 30.5em;
   --font: "Times New Roman", Times, serif;
   --sans: Arial, Helvetica, sans-serif;
-  --fs: 18px;
+  --fs: clamp(18px, 0.25vw + 15px, 20px);
+  --sat: env(safe-area-inset-top, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --nav-total: calc(var(--nav-h) + var(--sat));
 }
 html[data-theme="dark"] {
   --bg: #121418;
@@ -75,8 +78,6 @@ html[data-theme="dark"] {
   --ex-bar: #9aa3ad;
   --qc-bg: #2a2418;
   --qc-bar: #e0a44a;
-  --ask-bg: #1a2a36;
-  --ask-bar: #7eb7dc;
   --ok: #6cbc8a;
   --ok-bg: #1c2a22;
   --bad: #e08a8a;
@@ -86,73 +87,127 @@ html[data-theme="dark"] {
 * { box-sizing: border-box; }
 html { font-size: var(--fs); scroll-behavior: smooth; }
 html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.65; }
-body { padding-top: var(--nav-h); }
+body { padding-top: var(--nav-total); overflow-x: hidden; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html.scroll-lock, html.scroll-lock body { overflow: hidden; overscroll-behavior: none; }
 a { color: var(--link); }
 button, input, select { font-family: var(--sans); }
 img { max-width: 100%; height: auto; }
 .skip { position: absolute; left: -999px; top: 0; }
 .skip:focus { left: 8px; top: 8px; z-index: 80; background: #fff; padding: 0.4em 0.7em; }
 
-/* ----- top nav ----- */
+/* ----- top bar ----- */
+:root { --toc-w: 272px; --gloss-w: 340px; --bar-bg: rgba(255,252,247,0.86); --focus: #1a66d6; }
+html[data-theme="dark"] { --bar-bg: rgba(27,30,36,0.86); --focus: #8ab4f8; }
 .topnav {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 40;
-  height: var(--nav-h); background: var(--nav-bg); color: var(--nav-text);
-  display: flex; align-items: center; gap: 0.45rem; padding: 0 0.7rem;
-  font-family: var(--sans); box-shadow: 0 1px 0 rgba(255,255,255,0.06);
+  position: fixed; top: 0; left: 0; right: 0; z-index: 40; height: var(--nav-total);
+  padding: var(--sat) calc(0.75rem + var(--sar)) 0 calc(0.75rem + var(--sal));
+  display: flex; align-items: center; gap: 0.3rem; font-family: var(--sans); color: var(--text);
+  background: var(--bar-bg); -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px);
+  border-bottom: 1px solid var(--line);
 }
-.topnav a, .topnav button.nav-link {
-  color: var(--nav-text); text-decoration: none; background: transparent;
-  border: 1px solid transparent; border-radius: 8px;
-  padding: 0.4rem 0.7rem; font-size: 0.82rem; cursor: pointer; white-space: nowrap;
+.brand { display: flex; align-items: baseline; gap: 0.5rem; min-width: 0; flex: 0 1 auto; color: var(--text); text-decoration: none; padding: 0.35rem 0.45rem; border-radius: 8px; }
+.brand .num { font-weight: 700; font-size: 0.95rem; color: var(--accent); flex: none; }
+.brand .ttl { font-weight: 600; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crumb { color: var(--muted); font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+.crumb:not(:empty)::before { content: "›"; margin: 0 0.45rem 0 0; color: var(--faint); }
+.nav-spacer { flex: 1 1 0; min-width: 0.25rem; }
+.icon-btn, .bar-btn {
+  height: 40px; min-width: 40px; border-radius: 10px; border: 1px solid transparent; background: transparent;
+  color: var(--text); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  padding: 0 0.65rem; font: 500 0.85rem/1 var(--sans); text-decoration: none; white-space: nowrap; flex: none;
 }
-.topnav a:hover, .topnav button.nav-link:hover { background: rgba(255,255,255,0.08); }
-.brand { font-weight: 700; letter-spacing: 0.01em; padding: 0 0.4rem; font-size: 0.92rem; white-space: nowrap; }
-.brand span { font-weight: 400; color: var(--nav-muted); margin-left: 0.35rem; }
-.nav-spacer { flex: 1; }
-.icon-btn {
-  width: 36px; height: 36px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12);
-  background: transparent; color: var(--nav-text); cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center; font-size: 1rem;
-}
-.icon-btn:hover { background: rgba(255,255,255,0.08); }
-.contents-wrap { position: relative; }
+.icon-btn { padding: 0; width: 40px; font-size: 0.95rem; }
+.icon-btn:hover, .bar-btn:hover { background: var(--accent-soft); color: var(--accent); }
+.icon-btn svg, .bar-btn svg { width: 18px; height: 18px; flex: none; }
+.bar-sep { width: 1px; height: 22px; background: var(--line); margin: 0 0.3rem; flex: none; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; flex: none; }
+.seg .icon-btn { border-radius: 0; height: 38px; width: 42px; font-weight: 600; font-size: 0.82rem; }
+.seg .icon-btn + .icon-btn { border-left: 1px solid var(--line); }
+kbd.k { font: 600 0.7rem/1.4 var(--sans); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 0.35rem; color: var(--muted); background: var(--paper); }
+.search-btn { border: 1px solid var(--line); color: var(--muted); background: var(--paper); min-width: 200px; justify-content: flex-start; }
+.search-btn .k { margin-left: auto; }
+.contents-wrap { position: relative; flex: none; }
 .contents-menu {
-  display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 280px;
-  background: var(--paper); color: var(--text); border: 1px solid var(--line);
-  border-radius: 8px; box-shadow: var(--shadow); max-height: 70vh; overflow: auto; z-index: 45;
-  padding: 0.35rem 0;
+  display: none; position: absolute; top: calc(100% + 8px); right: 0; min-width: 320px; background: var(--paper); color: var(--text);
+  border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); max-height: 70vh; overflow: auto; z-index: 45; padding: 0.4rem;
 }
 .contents-wrap.open .contents-menu { display: block; }
-.contents-menu a { display: block; padding: 0.45rem 0.9rem; color: var(--text); text-decoration: none; font-size: 0.88rem; }
-.contents-menu a:hover, .contents-menu a:focus { background: var(--accent-soft); color: var(--accent); }
-.contents-menu .label { padding: 0.4rem 0.9rem 0.15rem; font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); }
-.progress {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,0.12);
-}
-.progress > i { display: block; height: 100%; width: 0; background: #e0a44a; }
+.contents-menu a { display: flex; gap: 0.6rem; align-items: center; min-height: 40px; padding: 0.45rem 0.7rem; border-radius: 8px; color: var(--text); text-decoration: none; font-size: 0.88rem; }
+.contents-menu a .n { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 2.3rem; }
+.contents-menu a:hover, .contents-menu a:focus-visible { background: var(--accent-soft); color: var(--accent); }
+.contents-menu a[aria-current] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.contents-menu .label { padding: 0.5rem 0.7rem 0.25rem; font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); }
+.progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; pointer-events: none; }
+.progress > i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 0 2px 2px 0; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+[id] { scroll-margin-top: calc(var(--nav-total) + 14px); }
 .toast {
-  position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%);
+  position: fixed; bottom: calc(1.2rem + var(--sab)); left: 50%; transform: translateX(-50%); max-width: calc(100vw - 2rem);
   background: var(--nav-bg); color: var(--nav-text); padding: 0.55rem 0.9rem;
   border-radius: 8px; font-family: var(--sans); font-size: 0.85rem; z-index: 60;
   opacity: 0; pointer-events: none; transition: opacity 0.2s;
 }
 .toast.show { opacity: 1; }
 
-/* ----- layout ----- */
-.layout { display: grid; grid-template-columns: var(--toc-w) 1fr; gap: 0; max-width: 1180px; margin: 0 auto; }
+/* ----- layout: full window ----- */
+.layout { display: grid; grid-template-columns: var(--toc-w) minmax(0, 1fr); }
 .toc {
-  position: sticky; top: calc(var(--nav-h) + 8px); align-self: start;
-  max-height: calc(100vh - var(--nav-h) - 16px); overflow: auto;
-  padding: 1.2rem 0.8rem 2rem 1rem; font-family: var(--sans);
+  position: sticky; top: var(--nav-total); align-self: start; height: calc(100vh - var(--nav-total)); height: calc(100dvh - var(--nav-total));
+  overflow: auto; overscroll-behavior: contain; padding: 1.3rem 1rem 1.2rem calc(1.2rem + var(--sal));
+  border-right: 1px solid var(--line); background: var(--bg); font-family: var(--sans);
+  display: flex; flex-direction: column; gap: 0.85rem;
 }
-.toc h2 { margin: 0 0 0.6rem; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); font-weight: 700; }
-.toc a { display: block; color: var(--muted); text-decoration: none; font-size: 0.82rem; line-height: 1.35; padding: 0.38rem 0.55rem; border-left: 3px solid transparent; border-radius: 0 6px 6px 0; }
-.toc a:hover { color: var(--text); background: rgba(0,0,0,0.04); }
-html[data-theme="dark"] .toc a:hover { background: rgba(255,255,255,0.04); }
-.toc a.active { color: var(--accent); border-left-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
-.toc a.sub { padding-left: 1.15rem; font-size: 0.78rem; }
-.main { background: var(--paper); min-height: calc(100vh - var(--nav-h)); padding: 1.6rem 2.2rem 4rem; box-shadow: var(--shadow); }
-.measure { max-width: var(--measure); margin: 0 auto; }
+.toc-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.toc-kicker { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); font-weight: 700; }
+.toc-close { display: none; }
+.toc-title { margin: -0.35rem 0 0; font-weight: 700; font-size: 0.98rem; line-height: 1.3; color: var(--text); }
+.toc-search { display: flex; align-items: center; gap: 0.5rem; width: 100%; min-height: 40px; padding: 0 0.7rem; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--muted); font: 0.86rem var(--sans); cursor: pointer; }
+.toc-search:hover { border-color: var(--accent); color: var(--accent); }
+.toc-search svg { width: 16px; height: 16px; }
+.toc-search .k { margin-left: auto; }
+.toc-list { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); }
+.toc-list a {
+  display: block; margin-left: -2px; border-left: 2px solid transparent; padding: 0.45rem 0.75rem; color: var(--muted);
+  text-decoration: none; font-size: 0.86rem; line-height: 1.35; border-radius: 0 8px 8px 0; transition: color 0.15s, background 0.15s;
+}
+.toc-list a:hover { color: var(--text); background: rgba(0,0,0,0.035); }
+html[data-theme="dark"] .toc-list a:hover { background: rgba(255,255,255,0.05); }
+.toc-list a.sub { padding-left: 1.5rem; font-size: 0.82rem; }
+.toc-list a.active { color: var(--accent); border-left-color: var(--accent); font-weight: 600; background: var(--accent-soft); }
+.toc-foot { margin-top: auto; display: flex; flex-direction: column; gap: 0.6rem; padding-top: 0.8rem; border-top: 1px solid var(--line); }
+.toc-pager { display: grid; gap: 0.35rem; }
+.toc-pager a { display: flex; align-items: center; gap: 0.45rem; min-height: 40px; padding: 0.35rem 0.6rem; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 0.82rem; }
+.toc-pager a:hover { background: var(--accent-soft); color: var(--accent); }
+.toc-pager svg { width: 16px; height: 16px; flex: none; }
+.toc-settings { display: none; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.82rem; color: var(--muted); }
+.main { min-width: 0; background: var(--paper); min-height: calc(100vh - var(--nav-total)); padding: 2rem clamp(1.25rem, 3.2vw, 3.5rem) 4rem; container: main / inline-size; }
+.measure { max-width: 1480px; margin: 0 auto; overflow-wrap: break-word; }
+/* text stays at a readable measure; figures and interactives use the extra width */
+.main .measure > *, .main .acc-pad > * { max-width: var(--measure); margin-left: auto; margin-right: auto; }
+.main .measure > .subacc, .main .acc-pad > .subacc { max-width: none; }
+.subacc > .acc-btn { max-width: var(--measure); margin-left: auto; margin-right: auto; }
+.main .measure .fig { max-width: min(100%, 980px); }
+.main .measure .live { max-width: min(100%, 1040px); }
+.fig17-wrap { max-width: min(100%, 980px) !important; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 2rem !important; font-family: var(--sans); }
+.pager a { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.85rem 1rem; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--text); background: var(--bg); }
+.pager a:hover { border-color: var(--accent); }
+.pager a small { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.pager a span { font-weight: 600; font-size: 0.92rem; color: var(--accent); }
+.pager a.next { text-align: right; }
+/* jump-to dialog */
+.jump { position: fixed; inset: 0; z-index: 70; background: rgba(15,18,24,0.45); display: flex; align-items: flex-start; justify-content: center; padding: calc(var(--nav-total) + 4vh) 1rem 1rem; }
+.jump[hidden] { display: none; }
+.jump-panel { width: min(640px, 100%); max-height: min(70vh, 560px); display: flex; flex-direction: column; background: var(--paper); color: var(--text); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 24px 60px rgba(0,0,0,0.3); overflow: hidden; font-family: var(--sans); }
+.jump-row { display: flex; align-items: center; gap: 0.6rem; padding: 0 0.9rem; border-bottom: 1px solid var(--line); }
+.jump-row svg { width: 18px; height: 18px; color: var(--muted); flex: none; }
+.jump-row input { flex: 1; min-width: 0; height: 52px; border: 0; outline: none; background: transparent; color: var(--text); font: 1rem var(--sans); }
+.jump-list { list-style: none; margin: 0; padding: 0.4rem; overflow: auto; }
+.jump-list li { display: flex; align-items: center; gap: 0.7rem; min-height: 44px; padding: 0.45rem 0.7rem; border-radius: 8px; cursor: pointer; }
+.jump-list li .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jump-list li .kind { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0.1rem 0.5rem; flex: none; }
+.jump-list li[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); }
+.jump-empty { padding: 1rem; color: var(--muted); font-size: 0.9rem; }
 
 /* ----- typography ----- */
 h1.page-title { font-family: var(--sans); font-size: 1.85rem; line-height: 1.2; margin: 0 0 0.8rem; letter-spacing: -0.02em; }
@@ -172,11 +227,11 @@ html[data-theme="dark"] .banner { background: #2a2318; border-color: #6b5420; co
 .fig .cap .credit { color: var(--muted); }
 
 .fig17-wrap { position: relative; max-width: 640px; margin: 0 auto; text-align: center; }
+.fig .fig17-wrap + .cap, .fig17-wrap ~ .cap { max-width: 760px; }
 .fig17-live {
   width: 100%;
-  height: 420px;
-  max-height: min(420px, 70vw);
-  min-height: 240px;
+  aspect-ratio: 3 / 2; height: auto;
+  max-height: 72vh; min-height: 220px;
   border-radius: 8px;
   overflow: hidden;
   background: var(--paper);
@@ -188,12 +243,17 @@ html[data-theme="dark"] .banner { background: #2a2318; border-color: #6b5420; co
 .fig17-live.is-drag { cursor: grabbing; }
 .fig17-live canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none; }
 @media (max-width: 500px) {
-  .fig17-live { height: 280px; max-height: 280px; min-height: 220px; }
+  .fig17-live { aspect-ratio: 1 / 0.88; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .fig17-live { aspect-ratio: auto; height: 72vh; }
 }
 .fig17-tools { margin: 0.45rem 0 0; }
 .fig17-fallback { max-width: 100%; height: auto; border: 0; border-radius: 4px; }
 
-.eq { text-align: center; margin: 0.9em 0 1.1em; overflow-x: auto; }
+.eq { text-align: center; margin: 0.9em 0 1.1em; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; max-width: 100%; }
+mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+table { display: block; max-width: 100%; overflow-x: auto; }
 
 /* boxes */
 .box { border: 1px solid var(--line); border-top: 4px solid var(--def-bar); border-radius: 4px; padding: 0.9rem 1.15rem 0.55rem; margin: 1.3rem 0; background: var(--def-bg); }
@@ -276,35 +336,36 @@ html[data-theme="dark"] .approach { background: #1c2a22; border-color: #2d4a38; 
 }
 .term:hover, .term:focus { background: var(--accent-soft); outline: none; }
 .tooltip {
-  position: absolute; z-index: 55; max-width: 22rem;
+  position: absolute; z-index: 55; max-width: min(22rem, calc(100vw - 16px)); padding-right: 2.2rem !important;
   background: var(--nav-bg); color: var(--nav-text);
   border-radius: 10px; padding: 0.7rem 0.85rem; box-shadow: var(--shadow);
   font-size: 0.92rem; line-height: 1.5; display: none;
 }
 .tooltip.show { display: block; }
 .tooltip .tip-title { font-family: var(--sans); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: #e0a44a; margin: 0 0 0.3rem; }
-.tooltip .close { position: absolute; top: 0.25rem; right: 0.4rem; background: none; border: 0; color: var(--nav-muted); cursor: pointer; font-size: 1.1rem; }
+.tooltip .close { position: absolute; top: 0; right: 0; width: 44px; height: 44px; background: none; border: 0; color: var(--nav-muted); cursor: pointer; font-size: 1.3rem; }
 
 /* drawer */
 .drawer-tab {
-  position: fixed; right: 0; top: 42%; z-index: 42;
+  position: fixed; right: var(--sar); top: 42%; z-index: 42; min-width: 34px;
   writing-mode: vertical-rl; transform: rotate(180deg);
   background: var(--accent); color: #fff; border: 0; border-radius: 8px 0 0 8px;
   padding: 0.85rem 0.4rem; font-family: var(--sans); font-size: 0.8rem; font-weight: 700;
   letter-spacing: 0.06em; cursor: pointer; box-shadow: var(--shadow);
 }
 .drawer {
-  position: fixed; top: 0; right: 0; height: 100vh; width: min(380px, 92vw);
+  position: fixed; top: 0; right: 0; height: 100vh; height: 100dvh; width: min(380px, 92vw);
   background: var(--paper); color: var(--text); z-index: 50;
   box-shadow: var(--shadow); transform: translateX(100%);
   transition: transform 0.32s ease; display: flex; flex-direction: column;
-  padding-top: var(--nav-h);
+  padding-top: var(--nav-total); padding-right: var(--sar);
 }
 .drawer.open { transform: translateX(0); }
 .drawer header { display: flex; align-items: center; justify-content: space-between; padding: 0.8rem 1rem; border-bottom: 1px solid var(--line); font-family: var(--sans); }
 .drawer header h2 { margin: 0; font-size: 1rem; }
-.drawer .close { background: none; border: 0; font-size: 1.4rem; cursor: pointer; color: var(--muted); }
-.drawer .scroll { overflow: auto; padding: 0.9rem 1.05rem 2rem; }
+.drawer .close { background: none; border: 0; font-size: 1.6rem; cursor: pointer; color: var(--muted); width: 44px; height: 44px; margin: -0.4rem -0.5rem -0.4rem 0; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; }
+.drawer .close:hover { background: var(--accent-soft); }
+.drawer .scroll { overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0.9rem 1.05rem calc(2rem + var(--sab)); flex: 1; min-height: 0; }
 .drawer h3 { font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin: 1rem 0 0.35rem; }
 .glos { display: block; width: 100%; text-align: left; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.6rem 0.75rem; margin: 0 0 0.45rem; cursor: pointer; color: inherit; }
 .glos:hover { border-color: var(--accent); }
@@ -313,44 +374,121 @@ html[data-theme="dark"] .approach { background: #1c2a22; border-color: #2d4a38; 
 .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 48; display: none; }
 .backdrop.show { display: block; }
 
-/* ask grok */
-.ask { background: var(--ask-bg); border: 1px solid var(--line); border-left: 4px solid var(--ask-bar); border-radius: 8px; padding: 0.8rem 1.05rem 0.9rem; margin: 0 0 1.3rem; }
-.ask .k { font-family: var(--sans); font-weight: 700; color: var(--ask-bar); margin: 0 0 0.45rem; font-size: 0.95rem; }
-.ask a.btn { display: inline-block; background: var(--ask-bar); color: #fff; text-decoration: none; font-family: var(--sans); font-size: 0.9rem; padding: 0.5rem 0.95rem; border-radius: 8px; }
-.ask a.btn:hover { filter: brightness(1.08); }
-.ask ul { margin: 0.45rem 0 0; padding: 0 0 0 1.2rem; font-family: var(--sans); font-size: 0.88rem; color: var(--muted); }
-.topnav .brand, .topnav .nav-link, .topnav .icon-btn, .topnav .ask-nav { flex-shrink: 0; }
-.ask-nav {
-  background: #e0a44a !important; color: #1b242e !important; font-weight: 700 !important;
-  border: 1px solid #e0a44a !important; padding: 0.38rem 0.75rem !important;
-}
-.ask-nav:hover { filter: brightness(1.08); }
-html[data-theme="dark"] .ask a.btn { background: #e0a44a; color: #1b242e; }
 
 /* interactive figure */
 .live { border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem 1rem 1rem; margin: 1.2rem 0 1.4rem; background: var(--bg); }
 .live h3 { font-family: var(--sans); margin: 0 0 0.35rem; font-size: 1rem; }
 .live .hint { font-family: var(--sans); font-size: 0.82rem; color: var(--muted); margin: 0 0 0.7rem; }
 .live .row { display: grid; grid-template-columns: 1fr; gap: 0.8rem; }
-@media (min-width: 720px) { .live .row { grid-template-columns: minmax(280px, 1.25fr) minmax(200px, 0.75fr); align-items: start; } }
-.live canvas { width: 100%; height: auto; aspect-ratio: 4 / 3; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; display: block; touch-action: none; }
+.live { container-type: inline-size; }
+@container (min-width: 760px) { .live .row { grid-template-columns: minmax(280px, 1.25fr) minmax(220px, 0.75fr); align-items: start; } }
+.live canvas { max-width: calc(68vh * 4 / 3); margin: 0 auto; width: 100%; height: auto; aspect-ratio: 4 / 3; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; display: block; touch-action: none; }
 .ctrls label { display: grid; grid-template-columns: 6.5rem 1fr 2.6rem; gap: 0.4rem; align-items: center; font-family: var(--sans); font-size: 0.82rem; margin: 0 0 0.55rem; }
-.ctrls input[type=range] { width: 100%; }
+.ctrls input[type=range] { width: 100%; min-width: 0; margin: 0; }
+.ctrls label > span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .live .readout { font-family: var(--sans); font-size: 0.88rem; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 0.65rem 0.75rem; margin-top: 0.4rem; }
 .live .readout p { margin: 0 0 0.35rem; }
 
 .attr { margin: 2rem 0 0; padding: 1rem 1.15rem 0.5rem; border: 1px solid var(--line); background: var(--bg); border-radius: 6px; font-size: 0.85rem; color: var(--muted); }
 .attr h2 { font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); margin: 0 0 0.5rem; }
 
-@media (max-width: 900px) {
-  .layout { display: block; }
-  .toc { position: fixed; z-index: 46; top: var(--nav-h); left: 0; bottom: 0; width: min(280px, 86vw); background: var(--paper); transform: translateX(-105%); transition: transform 0.28s ease; box-shadow: var(--shadow); }
-  .toc.open { transform: translateX(0); }
-  .main { padding: 1.2rem 1rem 3.5rem; }
-  .toc-btn { display: inline-flex !important; }
-}
-.toc-btn { display: none; }
 
+/* ===== responsive + touch pass ===== */
+.sec-nav { display: flex; align-items: center; gap: 0.15rem; flex: none; }
+.toc-btn { display: none; }
+/* wide screens: two columns inside the content area (figures beside the text) */
+@container main (min-width: 1150px) {
+  .main .measure > *, .main .acc-pad > * { margin-left: 0; }
+  .subacc > .acc-btn { max-width: none; }
+  .main .acc-pad > .fig, .main .measure > .fig { float: right; clear: right; width: calc(100% - var(--measure) - 3rem); max-width: 880px; margin: 0.2rem 0 1.4rem 3rem; }
+  .main .acc-pad > .live, .main .measure > .live { clear: both; max-width: none; }
+  .main #figure-17 { float: none; width: auto; max-width: none; clear: both; margin: 1.2rem 0 1.4rem; }
+  .subacc, .pager, .attr { clear: both; }
+  .acc-pad::after { content: ""; display: block; clear: both; }
+}
+/* very wide: glossary docks as a right-hand panel */
+@media (min-width: 1500px) {
+  html.gloss-docked .drawer { transform: none; top: var(--nav-total); height: calc(100vh - var(--nav-total)); padding-top: 0; box-shadow: none; border-left: 1px solid var(--line); width: var(--gloss-w); z-index: 30; transition: none; background: var(--bg); }
+  html.gloss-docked .layout { margin-right: var(--gloss-w); }
+  html.gloss-docked .drawer-tab { right: var(--gloss-w); }
+}
+/* tablets and phones: TOC becomes a slide-out drawer behind the menu button */
+@media (max-width: 1199px) {
+  .layout { display: block; }
+  .toc-btn { display: inline-flex; }
+  .toc {
+    position: fixed; z-index: 49; top: 0; left: 0; bottom: 0; height: auto; width: min(340px, 88vw);
+    padding-top: calc(1rem + var(--sat)); padding-bottom: calc(1.2rem + var(--sab));
+    background: var(--paper); box-shadow: var(--shadow); border-right: 1px solid var(--line);
+    transform: translateX(-105%); transition: transform 0.28s ease; visibility: hidden;
+  }
+  .toc.open { transform: translateX(0); visibility: visible; }
+  .toc-close { display: inline-flex; }
+  .toc-settings { display: flex; }
+  .crumb { display: none; }
+  .search-btn { min-width: 40px; width: 40px; padding: 0; justify-content: center; border-color: transparent; background: transparent; }
+  .search-btn .lbl, .search-btn .k { display: none; }
+}
+@media (max-width: 1000px) {
+  .bar-btn .lbl { display: none; }
+  .bar-btn { padding: 0 0.55rem; }
+}
+@media (max-width: 640px) {
+  .topnav { gap: 0.15rem; padding-left: calc(0.35rem + var(--sal)); padding-right: calc(0.35rem + var(--sar)); }
+  .sec-nav, .topnav .seg, .topnav .bar-sep { display: none; }
+  .brand { padding: 0.3rem 0.25rem; }
+  .brand .ttl { font-size: 0.9rem; }
+  .main { padding: 1rem calc(0.95rem + var(--sar)) calc(5rem + var(--sab)) calc(0.95rem + var(--sal)); }
+  h1.page-title { font-size: 1.6rem; }
+  .box, .card .body, .card .head { padding-left: 0.85rem; padding-right: 0.85rem; }
+  .live { padding: 0.75rem 0.7rem 0.85rem; }
+  .ctrls label { grid-template-columns: 1fr auto; grid-template-areas: "name val" "slide slide"; row-gap: 0.1rem; }
+  .ctrls label > span:first-child { grid-area: name; }
+  .ctrls label > input { grid-area: slide; }
+  .ctrls label > span:last-child { grid-area: val; }
+  .pager { grid-template-columns: 1fr; }
+  .pager a.next { text-align: left; }
+  /* glossary: floating pill that opens a bottom sheet */
+  .drawer-tab {
+    writing-mode: horizontal-tb; transform: none; top: auto; right: calc(0.8rem + var(--sar));
+    bottom: calc(0.9rem + var(--sab)); border-radius: 999px; padding: 0 1.05rem; height: 44px; font-size: 0.85rem;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+  .drawer-tab.fab-hide { transform: translateY(160%); opacity: 0; pointer-events: none; }
+  .drawer {
+    top: auto; bottom: 0; left: 0; right: 0; width: 100%; height: auto; max-height: 85vh; max-height: 85dvh;
+    border-radius: 16px 16px 0 0; transform: translateY(105%); padding: 0 var(--sar) 0 var(--sal);
+  }
+  .drawer.open { transform: translateY(0); }
+  .drawer header { position: relative; padding-top: 1.05rem; }
+  .drawer header::before { content: ""; position: absolute; top: 6px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--line); }
+  .jump { padding-top: calc(0.6rem + var(--sat)); }
+  .jump-panel { max-height: 80vh; }
+}
+/* touch devices: 44px tap targets everywhere */
+@media (pointer: coarse), (max-width: 640px) {
+  .icon-btn, .bar-btn { height: 44px; min-width: 44px; }
+  .icon-btn { width: 44px; }
+  .brand { min-height: 44px; align-items: center; }
+  .seg .icon-btn { height: 44px; width: 46px; }
+  .toc-list a, .toc-pager a, .toc-search, .contents-menu a { min-height: 44px; display: flex; align-items: center; }
+  .toolbar button, .chip { min-height: 44px; padding: 0.45rem 0.95rem; }
+  .subacc > .acc-btn { min-height: 48px; }
+  .mini-acc > .acc-btn { min-height: 44px; padding: 0.3rem 0.2rem; }
+  .step-btns button, .check-btn { min-height: 44px; padding: 0.5rem 0.95rem; }
+  .choices label { min-height: 44px; align-items: center; }
+  .choices input { margin-top: 0; width: 20px; height: 20px; flex: 0 0 auto; }
+  .glos { min-height: 44px; }
+  .ctrls input[type=range] { height: 44px; }
+  .drawer-tab { min-width: 44px; }
+  .term { padding: 0.12em 0; }
+  .fig17-tools .chip { min-width: 44px; }
+}
+/* reduced motion: no smooth scrolling, sliding, or spin */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}
 </style>
 <script>
 window.MathJax = {
@@ -364,33 +502,32 @@ window.MathJax = {
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="topnav" role="banner">
-  <button type="button" class="icon-btn toc-btn" id="tocToggle" aria-label="Open table of contents" title="Contents">☰</button>
-  <div class="brand">16.2 <span>Double Integrals</span></div>
-  <a class="nav-link" id="prevLink" href="#">◀ Previous</a>
-  <div class="contents-wrap" id="contentsWrap">
-    <button type="button" class="nav-link" id="contentsBtn" aria-expanded="false">Contents ▾</button>
-    <div class="contents-menu" id="contentsMenu" role="menu">
-      <div class="label">This chapter (dummy)</div>
-      <a href="#">16.1 Double Integrals over Rectangular Regions</a>
-      <a href="#page-top"><strong>16.2 Double Integrals over General Regions</strong></a>
-      <a href="#">16.3 Double Integrals in Polar Coordinates</a>
-      <div class="label">In this section</div>
-      <a href="#general-regions">General Regions of Integration</a>
-      <a href="#iterated-integrals">Iterated Integrals</a>
-      <a href="#change-of-perspective">Change of Perspective</a>
-      <a href="#choosing-order">Choosing and Changing the Order of Integration</a>
-      <a href="#two-surfaces">Regions Between Two Surfaces</a>
-      <a href="#decomposition">Decomposition of Regions</a>
-      <a href="#area">Finding Area by Double Integrals</a>
-    </div>
-  </div>
-  <a class="nav-link" id="nextLink" href="#">Next ▶</a>
+  <button type="button" class="icon-btn toc-btn" id="tocToggle" aria-label="Open section menu" aria-controls="toc" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="brand" href="#page-top" aria-label="16.2 Double Integrals over General Regions, back to top"><span class="num">16.2</span><span class="ttl">Double Integrals over General Regions</span></a>
+  <span class="crumb" id="crumb" aria-hidden="true"></span>
   <div class="nav-spacer"></div>
-  <button type="button" class="icon-btn" id="fsDown" title="Smaller text" aria-label="Decrease font size">A−</button>
-  <button type="button" class="icon-btn" id="fsUp" title="Larger text" aria-label="Increase font size">A+</button>
-  <button type="button" class="icon-btn" id="themeBtn" title="Toggle light/dark mode" aria-label="Toggle dark mode">◐</button>
-  <a class="nav-link ask-nav" id="askGrokNav" href="https://grok.com/?q=I%27m%20a%20Calculus%20III%20student%20reading%20a%20draft%20section%20on%20Double%20Integrals%20over%20General%20Regions%20%28following%20the%20topic%20order%20of%20Briggs%20%C2%A716.2%3B%20the%20wording%20is%20original%20and%20is%20not%20a%20quotation%20of%20the%20Pearson%20textbook%29.%0A%0AThe%20section%20covers%20double%20integrals%20over%20nonrectangular%20regions%2C%20type%20I%20and%20type%20II%20descriptions%2C%20Fubini-type%20iterated%20integrals%2C%20changing%20the%20order%20of%20integration%2C%20volume%20between%20two%20surfaces%2C%20decomposition%20of%20regions%2C%20and%20area%20as%20the%20integral%20of%201%20over%20R.%0A%0AType%20I%3A%20a%20%E2%89%A4%20x%20%E2%89%A4%20b%2C%20g%28x%29%20%E2%89%A4%20y%20%E2%89%A4%20h%28x%29%2C%20%20%E2%88%AC_R%20f%20dA%20%3D%20%E2%88%AB_a%5Eb%20%E2%88%AB_%7Bg%28x%29%7D%5E%7Bh%28x%29%7D%20f%28x%2Cy%29%20dy%20dx.%0AType%20II%3A%20c%20%E2%89%A4%20y%20%E2%89%A4%20d%2C%20g%28y%29%20%E2%89%A4%20x%20%E2%89%A4%20h%28y%29%2C%20%20%E2%88%AC_R%20f%20dA%20%3D%20%E2%88%AB_c%5Ed%20%E2%88%AB_%7Bg%28y%29%7D%5E%7Bh%28y%29%7D%20f%28x%2Cy%29%20dx%20dy.%0AArea%3A%20A%20%3D%20%E2%88%AC_R%201%20dA.%20%20If%20R%20%3D%20R1%20%E2%88%AA%20R2%20%28overlap%20of%20area%20zero%29%2C%20%E2%88%AC_R%20f%20dA%20%3D%20%E2%88%AC_%7BR1%7D%20f%20dA%20%2B%20%E2%88%AC_%7BR2%7D%20f%20dA.%0A%0ADon%27t%20summarize%20or%20explain%20it%20yet.%20Ask%20me%20what%20specific%20part%20I%27m%20reading%20or%20stuck%20on%2C%20and%20what%20my%20question%20is.%20Then%20help%20me%20with%20hints%20and%20explanations%20rather%20than%20just%20giving%20answers." target="_blank" rel="noopener">Ask Grok</a>
-  <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+  <button type="button" class="bar-btn search-btn" id="searchBtn" aria-label="Jump to a topic (press / or Ctrl K)" aria-haspopup="dialog" aria-controls="jump"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="lbl">Jump to…</span><kbd class="k">/</kbd></button>
+  <span class="bar-sep" aria-hidden="true"></span>
+  <nav class="sec-nav" aria-label="Section navigation">
+    <a class="bar-btn" id="prevLink" href="#" data-dummy="prev" aria-label="Previous section: 16.1 Double Integrals over Rectangular Regions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span class="lbl">16.1</span></a>
+    <div class="contents-wrap" id="contentsWrap">
+      <button type="button" class="bar-btn" id="contentsBtn" aria-haspopup="true" aria-expanded="false" aria-controls="contentsMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span class="lbl">Contents</span></button>
+      <div class="contents-menu" id="contentsMenu" aria-label="Chapter 16 contents">
+        <div class="label">Chapter 16 · Multiple Integration</div>
+        <a href="#" data-dummy="prev"><span class="n">16.1</span>Double Integrals over Rectangular Regions</a>
+        <a href="#page-top" aria-current="page"><span class="n">16.2</span>Double Integrals over General Regions</a>
+        <a href="#" data-dummy="next"><span class="n">16.3</span>Double Integrals in Polar Coordinates</a>
+      </div>
+    </div>
+    <a class="bar-btn" id="nextLink" href="#" data-dummy="next" aria-label="Next section: 16.3 Double Integrals in Polar Coordinates"><span class="lbl">16.3</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+  </nav>
+  <span class="bar-sep" aria-hidden="true"></span>
+  <div class="seg" role="group" aria-label="Text size">
+    <button type="button" class="icon-btn" id="fsDown" title="Smaller text" aria-label="Smaller text">A−</button>
+    <button type="button" class="icon-btn" id="fsUp" title="Larger text" aria-label="Larger text">A+</button>
+  </div>
+  <button type="button" class="icon-btn" id="themeBtn" title="Dark mode" aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  <div class="progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressWrap"><i id="progressBar"></i></div>
 </header>
 <div class="backdrop" id="backdrop"></div>
 <button type="button" class="drawer-tab" id="drawerTab" aria-controls="drawer" aria-expanded="false">Glossary</button>
@@ -423,34 +560,45 @@ window.MathJax = {
 </aside>
 <div class="tooltip" id="tooltip" role="tooltip"></div>
 <div class="toast" id="toast" role="status"></div>
+<div class="jump" id="jump" role="dialog" aria-modal="true" aria-label="Jump to a topic" hidden>
+  <div class="jump-panel">
+    <div class="jump-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="jumpInput" type="text" role="combobox" aria-expanded="true" aria-controls="jumpList" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Jump to a section, example, figure, or term" /><kbd class="k">Esc</kbd></div>
+    <ul class="jump-list" id="jumpList" role="listbox" aria-label="Matches"></ul>
+  </div>
+</div>
+
 
 <div class="layout">
-<aside class="toc" id="toc" aria-label="On this page">
-  <h2>On this page</h2>
-  <a href="#general-regions">General Regions of Integration</a>
-  <a href="#iterated-integrals">Iterated Integrals</a>
-  <a href="#change-of-perspective" class="sub">Change of Perspective</a>
-  <a href="#choosing-order">Choosing and Changing the Order</a>
-  <a href="#two-surfaces">Regions Between Two Surfaces</a>
-  <a href="#decomposition">Decomposition of Regions</a>
-  <a href="#area">Finding Area by Double Integrals</a>
-  <a href="#live-figure">Interactive type I region</a>
-</aside>
+<nav class="toc" id="toc" aria-label="On this page">
+  <div class="toc-head"><span class="toc-kicker">Section 16.2</span><button type="button" class="icon-btn toc-close" id="tocClose" aria-label="Close section menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <p class="toc-title">Double Integrals over General Regions</p>
+  <button type="button" class="toc-search" id="tocSearch" aria-haspopup="dialog" aria-controls="jump"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Jump to…</span><kbd class="k">/</kbd></button>
+  <ol class="toc-list">
+    <li><a href="#general-regions">General Regions of Integration</a></li>
+    <li><a href="#iterated-integrals">Iterated Integrals</a></li>
+    <li><a href="#change-of-perspective" class="sub">Change of Perspective</a></li>
+    <li><a href="#live-figure" class="sub">Interactive type I region</a></li>
+    <li><a href="#choosing-order">Choosing and Changing the Order</a></li>
+    <li><a href="#two-surfaces">Regions Between Two Surfaces</a></li>
+    <li><a href="#decomposition">Decomposition of Regions</a></li>
+    <li><a href="#area">Finding Area by Double Integrals</a></li>
+  </ol>
+  <div class="toc-foot">
+    <div class="toc-pager">
+      <a href="#" data-dummy="prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>16.1 Rectangular Regions</span></a>
+      <a href="#" data-dummy="next"><span>16.3 Polar Coordinates</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+    </div>
+    <div class="toc-settings">
+      <span>Text size</span>
+      <span class="seg" role="group" aria-label="Text size"><button type="button" class="icon-btn" data-proxy="fsDown" aria-label="Smaller text">A−</button><button type="button" class="icon-btn" data-proxy="fsUp" aria-label="Larger text">A+</button></span>
+    </div>
+  </div>
+</nav>
 <main class="main" id="main">
 <div class="measure" id="page-top">
 <div class="banner"><strong>Interactive mockup</strong> — a preview of an interactive version of this section. The wording and figures are original (or from OpenStax, with credit). The topic order follows Briggs, <em>Calculus: Early Transcendentals</em>, §16.2, as a structural reference only.</div>
 <h1 class="page-title">16.2 Double Integrals over General Regions</h1>
 
-<div class="ask">
-  <p class="k">Ask Grok about this section</p>
-  <p style="margin:0 0 0.7rem"><a class="btn" id="askGrokBox" href="https://grok.com/?q=I%27m%20a%20Calculus%20III%20student%20reading%20a%20draft%20section%20on%20Double%20Integrals%20over%20General%20Regions%20%28following%20the%20topic%20order%20of%20Briggs%20%C2%A716.2%3B%20the%20wording%20is%20original%20and%20is%20not%20a%20quotation%20of%20the%20Pearson%20textbook%29.%0A%0AThe%20section%20covers%20double%20integrals%20over%20nonrectangular%20regions%2C%20type%20I%20and%20type%20II%20descriptions%2C%20Fubini-type%20iterated%20integrals%2C%20changing%20the%20order%20of%20integration%2C%20volume%20between%20two%20surfaces%2C%20decomposition%20of%20regions%2C%20and%20area%20as%20the%20integral%20of%201%20over%20R.%0A%0AType%20I%3A%20a%20%E2%89%A4%20x%20%E2%89%A4%20b%2C%20g%28x%29%20%E2%89%A4%20y%20%E2%89%A4%20h%28x%29%2C%20%20%E2%88%AC_R%20f%20dA%20%3D%20%E2%88%AB_a%5Eb%20%E2%88%AB_%7Bg%28x%29%7D%5E%7Bh%28x%29%7D%20f%28x%2Cy%29%20dy%20dx.%0AType%20II%3A%20c%20%E2%89%A4%20y%20%E2%89%A4%20d%2C%20g%28y%29%20%E2%89%A4%20x%20%E2%89%A4%20h%28y%29%2C%20%20%E2%88%AC_R%20f%20dA%20%3D%20%E2%88%AB_c%5Ed%20%E2%88%AB_%7Bg%28y%29%7D%5E%7Bh%28y%29%7D%20f%28x%2Cy%29%20dx%20dy.%0AArea%3A%20A%20%3D%20%E2%88%AC_R%201%20dA.%20%20If%20R%20%3D%20R1%20%E2%88%AA%20R2%20%28overlap%20of%20area%20zero%29%2C%20%E2%88%AC_R%20f%20dA%20%3D%20%E2%88%AC_%7BR1%7D%20f%20dA%20%2B%20%E2%88%AC_%7BR2%7D%20f%20dA.%0A%0ADon%27t%20summarize%20or%20explain%20it%20yet.%20Ask%20me%20what%20specific%20part%20I%27m%20reading%20or%20stuck%20on%2C%20and%20what%20my%20question%20is.%20Then%20help%20me%20with%20hints%20and%20explanations%20rather%20than%20just%20giving%20answers." target="_blank" rel="noopener">Ask Grok about this section</a></p>
-  <p style="margin:0;font-family:var(--sans);font-size:0.88rem;color:var(--muted)">A few tips:</p>
-  <ul>
-    <li>Ask for hints or explanations rather than just answers.</li>
-    <li>Paste the specific step you are stuck on.</li>
-    <li>Check what it says against the section and the Solutions.</li>
-  </ul>
-</div>
 
 <p class="lede">In the previous section the region of integration was a rectangle, with sides parallel to the coordinate axes. Most regions that arise in applications are not rectangles. A plate may be bounded by a parabola and a line, or the base of a solid may be a triangle or a more irregular set. The goal of this section is to extend the <button type="button" class="term" id="term-double-integral" data-tip-title="Double integral" data-tip="The limit of Riemann sums of \(f\) over rectangles that lie inside a region \(R\). When \(f\ge 0\), it equals the volume under \(z=f(x,y)\) and above \(R\).">double integral</button> to such regions and to evaluate it by <button type="button" class="term" id="term-iterated" data-tip-title="Iterated integral" data-tip="A double integral written as two single integrals, one inside the other. The inner limits may depend on the outer variable.">iterated integrals</button> whose limits describe the boundary.</p>
 
@@ -505,7 +653,7 @@ window.MathJax = {
 <p>In other words, vertical lines meet the boundary of \(R\) at most twice: once on a lower curve \(y=g(x)\) and once on an upper curve \(y=h(x)\), while \(x\) runs from a constant \(a\) to a constant \(b\) (<a href="#figure-3">Figure 3</a>).</p>
 
 <figure class="fig" id="figure-3">
-  <img src="figures/fig03_typeI.jpg" alt="Three type I regions, each labeled D, lying between a lower curve y equals g1 of x and an upper curve y equals g2 of x, with vertical dashed lines at x equals a and x equals b." style="max-width:640px" />
+  <img src="figures/fig03_typeI.jpg" alt="Three type I regions, each labeled D, lying between a lower curve y equals g1 of x and an upper curve y equals g2 of x, with vertical dashed lines at x equals a and x equals b." style="max-width:min(100%,640px)" />
   <figcaption class="cap"><strong>Figure 3.</strong> Type I regions are described by a lower curve and an upper curve, with \(x\) running from \(a\) to \(b\). Vertical slices stay inside the region. <span class="credit">From OpenStax Calculus Volume 3, Figure 5.13, CC BY-NC-SA 4.0. The region is labeled \(D\) and the bounding curves are written \(g_1\) and \(g_2\); those play the same role as \(R\), \(g\), and \(h\) in the discussion here.</span></figcaption>
 </figure>
 
@@ -601,7 +749,7 @@ window.MathJax = {
 <p class="eq">\[\iint_{R} f(x,y)\,dA = \int_{c}^{d}\int_{g(y)}^{h(y)} f(x,y)\,dx\,dy.\]</p>
 
 <figure class="fig" id="figure-7">
-  <img src="figures/fig07_typeII.jpg" alt="Two type II regions, each labeled D, lying between a left curve x equals h1 of y and a right curve x equals h2 of y." style="max-width:640px" />
+  <img src="figures/fig07_typeII.jpg" alt="Two type II regions, each labeled D, lying between a left curve x equals h1 of y and a right curve x equals h2 of y." style="max-width:min(100%,640px)" />
   <figcaption class="cap"><strong>Figure 7.</strong> Type II regions are described by a left-hand curve and a right-hand curve, with \(y\) running from \(c\) to \(d\). Horizontal slices stay inside the region. <span class="credit">From OpenStax Calculus Volume 3, Figure 5.14, CC BY-NC-SA 4.0. The region is labeled \(D\) and the bounding curves are written \(h_1\) and \(h_2\); those play the same role as \(R\), \(g\), and \(h\) in the discussion here.</span></figcaption>
 </figure>
 
@@ -684,7 +832,7 @@ window.MathJax = {
 <p>Some regions admit both a type I description and a type II description (<a href="#figure-10">Figure 10</a>). In that case either order may be used, and the better choice is often the one that produces simpler limits or an easier antiderivative. When an iterated integral is already written down, it can be helpful to sketch the region from the given limits and then rewrite the same integral in the other order.</p>
 
 <figure class="fig" id="figure-10">
-  <img src="figures/fig10_both_orders.png" alt="Two copies of the region between y equals x squared and y equals square root of x. The left panel has a vertical arrow; the right panel has a horizontal arrow." style="max-width:640px" />
+  <img src="figures/fig10_both_orders.png" alt="Two copies of the region between y equals x squared and y equals square root of x. The left panel has a vertical arrow; the right panel has a horizontal arrow." style="max-width:min(100%,640px)" />
   <figcaption class="cap"><strong>Figure 10.</strong> The same region described in two ways. (a) Type I: for each fixed \(x\), \(y\) runs from \(x^{2}\) to \(\sqrt{x}\). (b) Type II: for each fixed \(y\), \(x\) runs from \(y^{2}\) to \(\sqrt{y}\).</figcaption>
 </figure>
 
@@ -746,7 +894,7 @@ window.MathJax = {
 </article>
 
 <figure class="fig" id="figure-13">
-  <img src="figures/fig13_ex4_region.png" alt="Two copies of the region under y equals x squared, to the left of x equals 1, and above the x-axis." style="max-width:640px" />
+  <img src="figures/fig13_ex4_region.png" alt="Two copies of the region under y equals x squared, to the left of x equals 1, and above the x-axis." style="max-width:min(100%,640px)" />
   <figcaption class="cap"><strong>Figure 13.</strong> The region of Example 4. (a) The given order uses horizontal slices from the parabola to \(x=1\). (b) After the change of order, vertical slices run from \(y=0\) up to \(y=x^{2}\).</figcaption>
 </figure>
 
@@ -809,7 +957,7 @@ window.MathJax = {
 </article>
 
 <figure class="fig" id="figure-15">
-  <img src="figures/fig15_ex5.png" alt="Two-part figure: the solid between z equals 10 minus y and z equals 1 plus x squared, and the projected region R under the parabola y equals 9 minus x squared." style="max-width:680px" />
+  <img src="figures/fig15_ex5.png" alt="Two-part figure: the solid between z equals 10 minus y and z equals 1 plus x squared, and the projected region R under the parabola y equals 9 minus x squared." style="max-width:min(100%,680px)" />
   <figcaption class="cap"><strong>Figure 15.</strong> The solid of Example 5 and its projection \(R\). The surfaces meet when \(y=9-x^{2}\), and \(R\) is the region under that parabola and above \(y=0\).</figcaption>
 </figure>
 
@@ -826,7 +974,7 @@ window.MathJax = {
 <p>Each piece can then be written as a type I or type II iterated integral (<a href="#figure-16">Figure 16</a>). The same idea extends to any finite number of pieces.</p>
 
 <figure class="fig" id="figure-16">
-  <img src="figures/fig16_decomposition.jpg" alt="A region D that is neither type I nor type II as a single piece, with labeled points." style="max-width:480px" />
+  <img src="figures/fig16_decomposition.jpg" alt="A region D that is neither type I nor type II as a single piece, with labeled points." style="max-width:min(100%,480px)" />
   <figcaption class="cap"><strong>Figure 16.</strong> A region that is neither type I nor type II as a single piece. Splitting it along a convenient line produces subregions that can be described in the usual way. <span class="credit">From OpenStax Calculus Volume 3, Figure 5.19, CC BY-NC-SA 4.0. The region is labeled \(D\).</span></figcaption>
 </figure>
 
@@ -915,6 +1063,10 @@ window.MathJax = {
   <p>The section and subsection headings, the order of topics, and the kinds of examples follow, as a structural reference only, Briggs, Cochran, Gillett, and Schulz, <em>Calculus: Early Transcendentals</em>, 3rd ed., §16.2 Double Integrals over General Regions (Pearson, 2019). That book is copyrighted; its prose, worked numbers, and figures are not reproduced here. The section exercises were omitted.</p>
 </div>
 
+<nav class="pager" aria-label="Previous and next section">
+  <a href="#" class="prev" data-dummy="prev"><small>Previous</small><span>16.1 Double Integrals over Rectangular Regions</span></a>
+  <a href="#" class="next" data-dummy="next"><small>Next</small><span>16.3 Double Integrals in Polar Coordinates</span></a>
+</nav>
 </div>
 </main>
 </div>
@@ -961,62 +1113,135 @@ window.MathJax = {
   $("#fsUp").addEventListener("click", () => bumpFs(1));
   $("#fsDown").addEventListener("click", () => bumpFs(-1));
 
-  /* dummy prev/next */
-  $("#prevLink").addEventListener("click", (e) => {
+  /* previous / next (standalone mock) */
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-dummy]");
+    if (!a) return;
     e.preventDefault();
-    toast("This is a standalone mock — Previous would go to §16.1.");
+    toast(a.getAttribute("data-dummy") === "prev"
+      ? "This is a standalone mock — Previous would go to §16.1."
+      : "This is a standalone mock — Next would go to §16.3.");
   });
-  $("#nextLink").addEventListener("click", (e) => {
-    e.preventDefault();
-    toast("This is a standalone mock — Next would go to §16.3.");
-  });
+  $$("[data-proxy]").forEach(b => b.addEventListener("click", () => $("#" + b.getAttribute("data-proxy")).click()));
+  const syncThemeBtn = () => $("#themeBtn").setAttribute("aria-pressed", root.getAttribute("data-theme") === "dark" ? "true" : "false");
+  syncThemeBtn();
+  $("#themeBtn").addEventListener("click", () => setTimeout(syncThemeBtn, 0));
 
   /* contents dropdown */
   const wrap = $("#contentsWrap");
+  const setContents = (open) => {
+    wrap.classList.toggle("open", open);
+    $("#contentsBtn").setAttribute("aria-expanded", open ? "true" : "false");
+  };
   $("#contentsBtn").addEventListener("click", (e) => {
     e.stopPropagation();
-    const open = wrap.classList.toggle("open");
-    $("#contentsBtn").setAttribute("aria-expanded", open ? "true" : "false");
+    const open = !wrap.classList.contains("open");
+    setContents(open);
+    if (open) { const first = $("#contentsMenu a"); first && first.focus(); }
   });
-  document.addEventListener("click", (e) => {
-    if (!wrap.contains(e.target)) {
-      wrap.classList.remove("open");
-      $("#contentsBtn").setAttribute("aria-expanded", "false");
-    }
+  $("#contentsMenu").addEventListener("keydown", (e) => {
+    const items = $$("#contentsMenu a");
+    const i = items.indexOf(document.activeElement);
+    if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    if (e.key === "Escape") { setContents(false); $("#contentsBtn").focus(); }
   });
+  document.addEventListener("click", (e) => { if (!wrap.contains(e.target)) setContents(false); });
+  wrap.addEventListener("focusout", (e) => { if (!wrap.contains(e.relatedTarget)) setContents(false); });
 
   /* progress */
-  const bar = $("#progressBar");
+  const bar = $("#progressBar"), barWrap = $("#progressWrap");
   const onScroll = () => {
     const h = document.documentElement;
     const max = h.scrollHeight - h.clientHeight;
     const p = max > 0 ? (h.scrollTop / max) * 100 : 0;
     bar.style.width = p + "%";
+    barWrap.setAttribute("aria-valuenow", String(Math.round(p)));
   };
   document.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  /* left TOC mobile + highlight */
+  /* phones: Glossary button hides while scrolling down (so it never sits on sliders or text) and returns on scroll up */
+  (function () {
+    const fab = $("#drawerTab"), phone = window.matchMedia("(max-width: 640px)");
+    let lastY = window.scrollY;
+    document.addEventListener("scroll", () => {
+      const y = window.scrollY, h = document.documentElement;
+      if (!phone.matches) { fab.classList.remove("fab-hide"); lastY = y; return; }
+      const nearEnd = y + h.clientHeight > h.scrollHeight - 80;
+      if (y > lastY + 6 && y > 120 && !nearEnd) fab.classList.add("fab-hide");
+      else if (y < lastY - 6 || nearEnd || y <= 120) fab.classList.remove("fab-hide");
+      if (Math.abs(y - lastY) > 6) lastY = y;
+    }, { passive: true });
+  })();
+
+  /* section menu (sidebar on wide screens, slide-out drawer below 1200px) */
   const toc = $("#toc");
   const backdrop = $("#backdrop");
+  const syncLock = () => root.classList.toggle("scroll-lock", backdrop.classList.contains("show"));
+  new MutationObserver(syncLock).observe(backdrop, { attributes: true, attributeFilter: ["class"] });
+  const tocDrawerMode = window.matchMedia("(max-width: 1199px)");
+  function setToc(open, focusBack) {
+    toc.classList.toggle("open", open);
+    $("#tocToggle").setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) {
+      closeDrawer(false);
+      backdrop.classList.add("show");
+      const act = toc.querySelector(".toc-list a.active") || toc.querySelector(".toc-list a");
+      setTimeout(() => act && act.focus({ preventScroll: true }), 80);
+    } else if (!$("#drawer").classList.contains("open") || isDocked()) {
+      backdrop.classList.remove("show");
+    }
+    if (!open && focusBack) $("#tocToggle").focus();
+  }
   const closeOverlays = () => {
-    toc.classList.remove("open");
-    closeDrawer();
+    if (toc.classList.contains("open")) setToc(false, true);
+    if (!isDocked()) closeDrawer();
   };
-  $("#tocToggle") && $("#tocToggle").addEventListener("click", () => {
-    const open = toc.classList.toggle("open");
-    if (open) { closeDrawer(false); backdrop.classList.add("show"); }
-    else if (!$("#drawer").classList.contains("open")) backdrop.classList.remove("show");
+  $("#tocToggle").addEventListener("click", () => setToc(!toc.classList.contains("open")));
+  $("#tocClose").addEventListener("click", () => setToc(false, true));
+  toc.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab" || !tocDrawerMode.matches || !toc.classList.contains("open")) return;
+    const f = $$("a, button", toc).filter(el => el.offsetParent !== null);
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
   });
-  const sections = $$(".subacc.level-2, .subacc.level-3, #live-figure");
-  const tocLinks = $$("#toc a");
-  const io = new IntersectionObserver((entries) => {
-    const vis = entries.filter(e => e.isIntersecting).sort((a,b) => b.intersectionRatio - a.intersectionRatio)[0];
-    if (!vis) return;
-    const id = vis.target.id;
-    tocLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + id));
-  }, { rootMargin: "-20% 0px -65% 0px", threshold: [0, 0.2, 0.6] });
-  sections.forEach(s => io.observe(s));
+  tocDrawerMode.addEventListener && tocDrawerMode.addEventListener("change", () => { if (!tocDrawerMode.matches && toc.classList.contains("open")) setToc(false); });
+
+  /* scrollspy: highlight the subsection being read, and show it in the top bar */
+  const tocLinks = $$(".toc-list a");
+  const spyTargets = tocLinks.map(a => document.getElementById(a.getAttribute("href").slice(1))).filter(Boolean);
+  const crumb = $("#crumb");
+  let spyRaf = 0, lastActive = null;
+  function spy() {
+    spyRaf = 0;
+    const line = (parseFloat(getComputedStyle(root).getPropertyValue("--nav-h")) || 56) + window.innerHeight * 0.25;
+    let cur = null;
+    spyTargets.forEach(t => { if (t.offsetParent !== null && t.getBoundingClientRect().top <= line) cur = t; });
+    const h = document.documentElement;
+    if (h.scrollTop + h.clientHeight >= h.scrollHeight - 4 && spyTargets.length) {
+      // at the very bottom, the last visible section wins
+      const vis = spyTargets.filter(t => t.getBoundingClientRect().top < window.innerHeight);
+      if (vis.length) cur = vis[vis.length - 1];
+    }
+    if (cur === lastActive) return;
+    lastActive = cur;
+    tocLinks.forEach(a => {
+      const on = !!cur && a.getAttribute("href") === "#" + cur.id;
+      a.classList.toggle("active", on);
+      if (on) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current");
+      if (on && !tocDrawerMode.matches) {
+        const r = a.getBoundingClientRect(), tr = toc.getBoundingClientRect();
+        if (r.top < tr.top + 40 || r.bottom > tr.bottom - 40) toc.scrollTop += r.top - tr.top - tr.height / 3;
+      }
+    });
+    const lk = cur && tocLinks.find(a => a.getAttribute("href") === "#" + cur.id);
+    crumb.textContent = lk ? lk.textContent : "";
+  }
+  document.addEventListener("scroll", () => { if (!spyRaf) spyRaf = requestAnimationFrame(spy); }, { passive: true });
+  window.addEventListener("resize", () => { lastActive = undefined; spy(); });
+  setTimeout(spy, 50);
 
   /* accordions */
   function setOpen(acc, open) {
@@ -1032,6 +1257,17 @@ window.MathJax = {
   $("#expandAll").addEventListener("click", () => $$(".subacc").forEach(a => setOpen(a, true)));
   $("#collapseAll").addEventListener("click", () => $$(".subacc").forEach(a => setOpen(a, false)));
 
+  const reduceMotionQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function goTo(target, block) {
+    requestAnimationFrame(() => {
+      target.scrollIntoView({ behavior: reduceMotionQ.matches ? "auto" : "smooth", block: block || "start" });
+      if (target.matches("section, h2, h3, figure, article, div")) {
+        if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+        target.focus({ preventScroll: true });
+      }
+      if (history.replaceState && target.id) history.replaceState(null, "", "#" + target.id);
+    });
+  }
   function openAncestors(el) {
     let n = el;
     while (n && n !== document.body) {
@@ -1049,43 +1285,79 @@ window.MathJax = {
     const target = document.getElementById(id);
     if (!target) return;
     e.preventDefault();
-    wrap.classList.remove("open");
-    toc.classList.remove("open");
-    if (!$("#drawer").classList.contains("open")) backdrop.classList.remove("show");
+    setContents(false);
+    if (toc.classList.contains("open")) setToc(false);
     openAncestors(target);
-    requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth", block: "start" }));
+    goTo(target);
   });
 
   /* drawer */
   const drawer = $("#drawer");
+  let drawerReturn = null;
+  const dockQ = window.matchMedia("(min-width: 1500px)");
+  let dockPref = localStorage.getItem("c16dock") !== "closed";
+  function isDocked() { return dockQ.matches && root.classList.contains("gloss-docked"); }
+  function applyDock() {
+    if (dockQ.matches && dockPref) {
+      root.classList.add("gloss-docked");
+      drawer.hidden = false; drawer.classList.add("open");
+      backdrop.classList.toggle("show", toc.classList.contains("open"));
+      $("#drawerTab").setAttribute("aria-expanded", "true");
+      typeset(drawer);
+    } else if (root.classList.contains("gloss-docked")) {
+      root.classList.remove("gloss-docked");
+      drawer.classList.remove("open"); drawer.hidden = true;
+      $("#drawerTab").setAttribute("aria-expanded", "false");
+    }
+  }
   function openDrawer() {
+    if (dockQ.matches) { dockPref = true; localStorage.setItem("c16dock", "open"); applyDock(); return; }
+    drawerReturn = document.activeElement;
     drawer.hidden = false;
+    setTimeout(() => { const c = $("#drawerClose"); c && c.focus({ preventScroll: true }); }, 60);
     requestAnimationFrame(() => drawer.classList.add("open"));
     backdrop.classList.add("show");
     $("#drawerTab").setAttribute("aria-expanded", "true");
     typeset(drawer);
   }
   function closeDrawer(hideBackdrop=true) {
+    if (isDocked()) { dockPref = false; localStorage.setItem("c16dock", "closed"); root.classList.remove("gloss-docked"); }
     drawer.classList.remove("open");
     $("#drawerTab").setAttribute("aria-expanded", "false");
     if (hideBackdrop) backdrop.classList.remove("show");
     setTimeout(() => { if (!drawer.classList.contains("open")) drawer.hidden = true; }, 320);
+    if (drawerReturn && drawer.contains(document.activeElement)) { try { drawerReturn.focus({ preventScroll: true }); } catch (e) {} }
   }
   $("#drawerTab").addEventListener("click", () => {
     if (drawer.classList.contains("open")) closeDrawer();
-    else { toc.classList.remove("open"); openDrawer(); }
+    else if (dockQ.matches) { dockPref = true; localStorage.setItem("c16dock", "open"); applyDock(); }
+    else { if (toc.classList.contains("open")) setToc(false); openDrawer(); }
   });
+  dockQ.addEventListener && dockQ.addEventListener("change", applyDock);
+  applyDock();
   $("#drawerClose").addEventListener("click", () => closeDrawer());
+  (function () {
+    const head = drawer.querySelector("header");
+    let y0 = null;
+    head.addEventListener("touchstart", (e) => { y0 = e.touches[0].clientY; }, { passive: true });
+    head.addEventListener("touchend", (e) => {
+      if (y0 !== null && e.changedTouches[0].clientY - y0 > 60 && window.matchMedia("(max-width: 640px)").matches) closeDrawer();
+      y0 = null;
+    }, { passive: true });
+  })();
   backdrop.addEventListener("click", closeOverlays);
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { closeTooltip(); closeOverlays(); wrap.classList.remove("open"); }
+    if (e.key === "Escape") {
+      if (!$("#jump").hidden) return;
+      closeTooltip(); closeOverlays(); setContents(false);
+    }
   });
   $$(".glos").forEach(btn => {
     btn.addEventListener("click", () => {
       const sel = btn.getAttribute("data-jump");
       const target = sel && document.querySelector(sel);
       if (!target) return;
-      closeDrawer();
+      if (!isDocked()) closeDrawer();
       openAncestors(target);
       setTimeout(() => {
         target.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1093,6 +1365,83 @@ window.MathJax = {
         setTimeout(() => target.classList.remove("term-flash"), 1600);
       }, 200);
     });
+  });
+
+
+  /* jump-to palette: "/" or Ctrl/Cmd-K */
+  const jump = $("#jump"), jIn = $("#jumpInput"), jList = $("#jumpList");
+  let jItems = null, jSel = 0, jReturn = null;
+  function buildJump() {
+    const items = [];
+    const txt = (el) => (el ? el.textContent : "").replace(/\s+/g, " ").trim();
+    $$(".toc-list a").forEach(a => items.push({ kind: "Section", label: txt(a), target: a.getAttribute("href").slice(1) }));
+    $$("article.card").forEach(c => { if (!c.id) return; const h = txt(c.querySelector(".head")); const t = txt(c.querySelector("h3")); items.push({ kind: c.classList.contains("qc") ? "Check" : "Example", label: h + (t ? " — " + t : ""), target: c.id }); });
+    $$("figure.fig").forEach(f => { if (!f.id) return; const cap = f.querySelector(".cap"); const b = cap && cap.querySelector("strong, b"); items.push({ kind: "Figure", label: (b ? txt(b) + " " : "") + txt(cap).replace(txt(b), "").slice(0, 90), target: f.id }); });
+    $$(".glos").forEach(g => { const sel = g.getAttribute("data-jump"); if (sel) items.push({ kind: "Term", label: txt(g.querySelector("strong")) + (g.closest(".scroll") ? "" : ""), target: sel.slice(1), term: true }); });
+    return items;
+  }
+  function renderJump() {
+    const q = jIn.value.trim().toLowerCase();
+    const words = q.split(/\s+/).filter(Boolean);
+    const res = jItems.filter(it => words.every(w => (it.label + " " + it.kind).toLowerCase().includes(w))).slice(0, 40);
+    jSel = Math.min(jSel, Math.max(0, res.length - 1));
+    jList.innerHTML = "";
+    if (!res.length) { jList.innerHTML = '<li class="jump-empty" role="option" aria-disabled="true">No matches</li>'; jIn.removeAttribute("aria-activedescendant"); return res; }
+    res.forEach((it, i) => {
+      const li = document.createElement("li");
+      li.id = "jopt-" + i; li.setAttribute("role", "option"); li.setAttribute("aria-selected", i === jSel ? "true" : "false");
+      li.innerHTML = '<span class="t"></span><span class="kind"></span>';
+      li.querySelector(".t").textContent = it.label; li.querySelector(".kind").textContent = it.kind;
+      li.addEventListener("mousemove", () => { if (jSel !== i) { jSel = i; mark(); } });
+      li.addEventListener("click", () => choose(it));
+      jList.appendChild(li);
+    });
+    mark();
+    jList._res = res;
+    return res;
+  }
+  function mark() {
+    $$("li[role=option]", jList).forEach((li, i) => li.setAttribute("aria-selected", i === jSel ? "true" : "false"));
+    const cur = $("#jopt-" + jSel);
+    if (cur) { jIn.setAttribute("aria-activedescendant", cur.id); cur.scrollIntoView({ block: "nearest" }); }
+  }
+  function openJump() {
+    if (!jItems) jItems = buildJump();
+    jReturn = document.activeElement;
+    if (toc.classList.contains("open")) setToc(false);
+    setContents(false); closeTooltip();
+    jump.hidden = false; root.classList.add("scroll-lock");
+    jIn.value = ""; jSel = 0; renderJump();
+    setTimeout(() => jIn.focus(), 20);
+  }
+  function closeJump(restore) {
+    jump.hidden = true; syncLock();
+    if (restore !== false && jReturn && jReturn.focus) jReturn.focus({ preventScroll: true });
+  }
+  function choose(it) {
+    closeJump(false);
+    const target = document.getElementById(it.target);
+    if (!target) return;
+    openAncestors(target);
+    goTo(target, it.term ? "center" : "start");
+    if (it.term) { target.classList.add("term-flash"); setTimeout(() => target.classList.remove("term-flash"), 1600); }
+  }
+  jIn.addEventListener("input", () => { jSel = 0; renderJump(); });
+  jIn.addEventListener("keydown", (e) => {
+    const res = jList._res || [];
+    if (e.key === "ArrowDown") { e.preventDefault(); jSel = Math.min(res.length - 1, jSel + 1); mark(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); jSel = Math.max(0, jSel - 1); mark(); }
+    else if (e.key === "Enter") { e.preventDefault(); if (res[jSel]) choose(res[jSel]); }
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeJump(); }
+    else if (e.key === "Tab") { e.preventDefault(); }
+  });
+  jump.addEventListener("click", (e) => { if (e.target === jump) closeJump(); });
+  $("#searchBtn").addEventListener("click", openJump);
+  $("#tocSearch").addEventListener("click", openJump);
+  document.addEventListener("keydown", (e) => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
+    if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) { e.preventDefault(); jump.hidden ? openJump() : closeJump(); }
+    else if (e.key === "/" && !typing && jump.hidden) { e.preventDefault(); openJump(); }
   });
 
   /* tooltips: hover + tap, one at a time, MathJax inside */
@@ -1116,8 +1465,8 @@ window.MathJax = {
     tip.style.left = left + "px";
     tip.style.top = top + "px";
   }
-  function openTooltip(anchor) {
-    if (tipAnchor === anchor && tip.classList.contains("show")) { closeTooltip(); return; }
+  function openTooltip(anchor, fromHover) {
+    if (tipAnchor === anchor && tip.classList.contains("show")) { if (!fromHover) closeTooltip(); return; }
     tipAnchor = anchor;
     const title = anchor.getAttribute("data-tip-title") || "Term";
     const body = anchor.getAttribute("data-tip") || "";
@@ -1132,20 +1481,32 @@ window.MathJax = {
   $$(".term").forEach(btn => {
     btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openTooltip(btn); });
     btn.addEventListener("mouseenter", () => {
-      if (window.matchMedia("(hover: hover)").matches) openTooltip(btn);
+      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) openTooltip(btn, true);
     });
     btn.addEventListener("mouseleave", (e) => {
-      if (!window.matchMedia("(hover: hover)").matches) return;
+      if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
       const to = e.relatedTarget;
       if (to && (tip === to || tip.contains(to))) return;
       closeTooltip();
     });
-    btn.addEventListener("focus", () => openTooltip(btn));
+    btn.addEventListener("focus", () => {
+      let kb = false;
+      try { kb = btn.matches(":focus-visible"); } catch (e) {}
+      if (kb && !(tipAnchor === btn && tip.classList.contains("show"))) openTooltip(btn);
+    });
   });
-  tip.addEventListener("mouseleave", closeTooltip);
-  document.addEventListener("click", (e) => {
+  tip.addEventListener("mouseleave", (e) => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const to = e.relatedTarget;
+    if (to && tipAnchor && (to === tipAnchor || tipAnchor.contains(to))) return;
+    closeTooltip();
+  });
+  window.addEventListener("resize", () => { if (tipAnchor) placeTip(tipAnchor); });
+  const outside = (e) => {
     if (tip.classList.contains("show") && !tip.contains(e.target) && !e.target.closest(".term")) closeTooltip();
-  });
+  };
+  document.addEventListener("click", outside);
+  document.addEventListener("touchstart", outside, { passive: true });
   document.addEventListener("scroll", () => { if (tipAnchor) placeTip(tipAnchor); }, { passive: true });
 
   /* step-by-step Example 1 */
@@ -1222,7 +1583,17 @@ window.MathJax = {
   const sH = $("#sH"), sK = $("#sK"), sA = $("#sA"), sX = $("#sX");
   const vals = { H: $("#vH"), K: $("#vK"), A: $("#vA"), X: $("#vX") };
   const readout = $("#typeIReadout");
-  const W = canvas.width, Hgt = canvas.height;
+  let W = canvas.width, Hgt = canvas.height;
+  function fitCanvas() {
+    const r = canvas.getBoundingClientRect();
+    if (r.width < 40) { ctx.setTransform(1, 0, 0, 1, 0, 0); W = canvas.width; Hgt = canvas.height; return; }
+    const d = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(r.width), h = Math.round(r.width * 3 / 4);
+    const bw = Math.round(w * d), bh = Math.round(h * d);
+    if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; }
+    W = w; Hgt = h;
+    ctx.setTransform(bw / w, 0, 0, bh / h, 0, 0);
+  }
   const padL = 48, padR = 20, padT = 24, padB = 42;
   let xMin = -3.4, xMax = 3.4, yMin = -4, yMax = 90;
   function themeColors() {
@@ -1251,6 +1622,7 @@ window.MathJax = {
     return { area, clearance };
   }
   function draw() {
+    fitCanvas();
     const { H, k, a, xv } = params();
     const c = themeColors();
     xMax = Math.max(3.0, a * 1.45);
@@ -1322,7 +1694,7 @@ window.MathJax = {
   let dragging = false;
   const setSliceFromEvent = (e) => {
     const r = canvas.getBoundingClientRect();
-    const scale = canvas.width / r.width;
+    const scale = W / r.width;
     const px = (e.clientX - r.left) * scale;
     const { a } = params();
     let x = invX(px);
@@ -1334,6 +1706,14 @@ window.MathJax = {
   canvas.addEventListener("pointermove", (e) => { if (dragging) setSliceFromEvent(e); });
   canvas.addEventListener("pointerup", () => { dragging = false; });
   canvas.addEventListener("pointercancel", () => { dragging = false; });
+  if (window.ResizeObserver) {
+    let lastW = 0;
+    new ResizeObserver(() => {
+      const w = Math.round(canvas.getBoundingClientRect().width);
+      if (w !== lastW) { lastW = w; draw(); }
+    }).observe(canvas);
+  }
+  window.addEventListener("orientationchange", () => setTimeout(draw, 250));
   $("#themeBtn").addEventListener("click", () => setTimeout(draw, 0));
   // initial draw after layout
   if (document.readyState === "complete") draw();
@@ -1625,6 +2005,8 @@ window.MathJax = {
       const w = host.clientWidth || 0;
       const h = host.clientHeight || 0;
       if (w < 8 || h < 8) return;
+      const pr = Math.min(window.devicePixelRatio || 1, 2);
+      if (renderer.getPixelRatio() !== pr) renderer.setPixelRatio(pr);
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
@@ -1638,6 +2020,8 @@ window.MathJax = {
       mo.observe(acc, { attributes: true, attributeFilter: ["class"] });
     }
     window.addEventListener("resize", resize);
+    window.addEventListener("orientationchange", () => setTimeout(resize, 250));
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
     resize();
 
     // pointer orbit: one-finger / mouse drag rotates; wheel zooms; pinch zooms
@@ -1645,6 +2029,8 @@ window.MathJax = {
     const canvas = renderer.domElement;
     canvas.style.touchAction = "none";
     const pointers = new Map();
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
     let lastX = 0, lastY = 0, pinch0 = 0, radius0 = 0, dragging = false;
 
     function recordSample() {
@@ -1711,7 +2097,7 @@ window.MathJax = {
       if (pointers.size === 0) {
         dragging = false;
         host.classList.remove("is-drag");
-        if (toss && wasDragging) launchSpin();
+        if (toss && wasDragging && !reduceMotion.matches) launchSpin();
         else stopSpin();
       }
       if (pointers.size === 1) {
@@ -1733,6 +2119,11 @@ window.MathJax = {
     if (resetBtn) resetBtn.addEventListener("click", resetView);
 
     let raf = 0;
+    // skip drawing while the figure is off screen (saves battery on phones)
+    let onScreen = true;
+    if (window.IntersectionObserver) {
+      new IntersectionObserver((ents) => { onScreen = ents.some(en => en.isIntersecting); }, { rootMargin: "200px" }).observe(host);
+    }
     lastLoop = performance.now();
     function loop(now) {
       raf = requestAnimationFrame(loop);
@@ -1753,7 +2144,7 @@ window.MathJax = {
         omegaTheta = 0;
         omegaPhi = 0;
       }
-      if (host.clientWidth >= 8 && host.clientHeight >= 8) renderer.render(scene, camera);
+      if (onScreen && host.clientWidth >= 8 && host.clientHeight >= 8) renderer.render(scene, camera);
     }
     loop();
 
