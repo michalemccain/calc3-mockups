@@ -1,5 +1,5 @@
 
-/* 16.2 shared page script: menu, glossary, tooltips, jump-to search, quick checks, interactive type I region.
+/* 16.2 shared page script: menu, glossary, tooltips, quick checks, interactive type I region.
    Reading preferences (theme, text size, glossary panel) are kept in this browser with localStorage only. */
 (function () {
   const CUR_PAGE = document.body.getAttribute("data-page") || "index.html";
@@ -274,7 +274,6 @@
   backdrop.addEventListener("click", closeOverlays);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      if (!$("#jump").hidden) return;
       closeTooltip(); closeOverlays(); setContents(false);
     }
   });
@@ -303,79 +302,6 @@
     });
   });
 
-
-  /* jump-to palette: "/" or Ctrl/Cmd-K */
-  const jump = $("#jump"), jIn = $("#jumpInput"), jList = $("#jumpList");
-  let jItems = null, jSel = 0, jReturn = null;
-  function buildJump() {
-    return (window.C16_INDEX || []).map(e => ({ kind: e.k, label: e.t, page: e.p, anchor: e.a, where: e.w, term: !!e.term }));
-  }
-  function renderJump() {
-    const q = jIn.value.trim().toLowerCase();
-    const words = q.split(/\s+/).filter(Boolean);
-    const res = jItems.filter(it => words.every(w => (it.label + " " + it.kind + " " + (it.where || "")).toLowerCase().includes(w))).slice(0, 40);
-    jSel = Math.min(jSel, Math.max(0, res.length - 1));
-    jList.innerHTML = "";
-    if (!res.length) { jList.innerHTML = '<li class="jump-empty" role="option" aria-disabled="true">No matches</li>'; jIn.removeAttribute("aria-activedescendant"); return res; }
-    res.forEach((it, i) => {
-      const li = document.createElement("li");
-      li.id = "jopt-" + i; li.setAttribute("role", "option"); li.setAttribute("aria-selected", i === jSel ? "true" : "false");
-      li.innerHTML = '<span class="t"></span><span class="where"></span><span class="kind"></span>';
-      li.querySelector(".t").textContent = it.label; li.querySelector(".kind").textContent = it.kind;
-      li.querySelector(".where").textContent = it.page === CUR_PAGE ? "this page" : (it.where || "");
-      li.addEventListener("mousemove", () => { if (jSel !== i) { jSel = i; mark(); } });
-      li.addEventListener("click", () => choose(it));
-      jList.appendChild(li);
-    });
-    mark();
-    jList._res = res;
-    return res;
-  }
-  function mark() {
-    $$("li[role=option]", jList).forEach((li, i) => li.setAttribute("aria-selected", i === jSel ? "true" : "false"));
-    const cur = $("#jopt-" + jSel);
-    if (cur) { jIn.setAttribute("aria-activedescendant", cur.id); cur.scrollIntoView({ block: "nearest" }); }
-  }
-  function openJump() {
-    if (!jItems) jItems = buildJump();
-    jReturn = document.activeElement;
-    if (toc.classList.contains("open")) setToc(false);
-    setContents(false); closeTooltip();
-    jump.hidden = false; root.classList.add("scroll-lock");
-    jIn.value = ""; jSel = 0; renderJump();
-    setTimeout(() => jIn.focus(), 20);
-  }
-  function closeJump(restore) {
-    jump.hidden = true; syncLock();
-    if (restore !== false && jReturn && jReturn.focus) jReturn.focus({ preventScroll: true });
-  }
-  function choose(it) {
-    closeJump(false);
-    if (it.page !== CUR_PAGE) { location.href = it.page + (it.anchor ? "#" + it.anchor : ""); return; }
-    if (!it.anchor) { window.scrollTo({ top: 0, behavior: reduceMotionQ.matches ? "auto" : "smooth" }); return; }
-    const target = document.getElementById(it.anchor);
-    if (!target) return;
-    openAncestors(target);
-    goTo(target, it.term ? "center" : "start");
-    if (it.term) { target.classList.add("term-flash"); setTimeout(() => target.classList.remove("term-flash"), 1600); }
-  }
-  jIn.addEventListener("input", () => { jSel = 0; renderJump(); });
-  jIn.addEventListener("keydown", (e) => {
-    const res = jList._res || [];
-    if (e.key === "ArrowDown") { e.preventDefault(); jSel = Math.min(res.length - 1, jSel + 1); mark(); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); jSel = Math.max(0, jSel - 1); mark(); }
-    else if (e.key === "Enter") { e.preventDefault(); if (res[jSel]) choose(res[jSel]); }
-    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeJump(); }
-    else if (e.key === "Tab") { e.preventDefault(); }
-  });
-  jump.addEventListener("click", (e) => { if (e.target === jump) closeJump(); });
-  $("#searchBtn").addEventListener("click", openJump);
-  $("#tocSearch").addEventListener("click", openJump);
-  document.addEventListener("keydown", (e) => {
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
-    if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) { e.preventDefault(); jump.hidden ? openJump() : closeJump(); }
-    else if (e.key === "/" && !typing && jump.hidden) { e.preventDefault(); openJump(); }
-  });
 
   /* tooltips: hover + tap, one at a time, MathJax inside */
   const tip = $("#tooltip");
